@@ -198,6 +198,12 @@ public class BedWars extends JavaPlugin {
             return;
         }
 
+        if (!minecraftVersion.equals("26.3")) {
+            this.getLogger().severe("Only Minecraft 26.3 is currently supported. Found: " + minecraftVersion);
+            serverSoftwareSupport = false;
+            return;
+        }
+
         try {
             Path downloadPath = Paths.get(getDataFolder().getPath() + File.separator + "libs");
             ApplicationBuilder.appending("BedWars2023")
@@ -224,46 +230,7 @@ public class BedWars extends JavaPlugin {
 
         /* Load version support */
         //noinspection rawtypes
-        switch (minecraftVersion) {
-            case "1.20.4":
-                nmsVersion = "v1_20_R3";
-                break;
-            case "1.20.5":
-                nmsVersion = "v1_20_R4";
-                break;
-            case "1.20.6":
-                nmsVersion = "v1_20_6";
-                break;
-            case "1.21":
-            case "1.21.1":
-                nmsVersion = "v1_21_R1";
-                break;
-            case "1.21.2":
-            case "1.21.3":
-                nmsVersion = "v1_21_R2";
-                break;
-            case "1.21.4":
-                nmsVersion = "v1_21_R3";
-                break;
-            case "1.21.6":
-            case "1.21.7":
-            case "1.21.8":
-                nmsVersion = "v1_21_R5";
-                break;
-            case "1.21.11":
-                nmsVersion = "v1_21_R7";
-                break;
-            case "26.1":
-            case "26.1.1":
-            case "26.1.2":
-                nmsVersion = "v26_1";
-                break;
-            case "26.3":
-                nmsVersion = "v26_3";
-                break;
-            default:
-                break;
-        }
+        nmsVersion = "v26_3";
         Class supp;
 
         try {
