@@ -7,10 +7,6 @@ dependencies {
     compileOnly 'org.apache.commons:commons-lang3:3.14.0'
 }
 
-tasks.named('compileJava', JavaCompile) {
-    options.release = 17
-}
-
 repositories {
     // Important Repos
     mavenCentral()

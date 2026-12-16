@@ -14,7 +14,6 @@ dependencies {
     compileOnly 'net.kyori:adventure-api:4.17.0'
     compileOnly 'net.kyori:adventure-text-minimessage:4.17.0'
 }
-
 // Re-enable javadoc for this module (global convention disables it for performance)
 tasks.withType(Javadoc).configureEach {
     enabled = true
@@ -48,18 +47,4 @@ publishing {
             }
         }
     }
-}
-
-
-// Ensure API is built with lowest common denominator to satisfy older versionsupport modules
-// Modules with higher targets (17/21) can consume 11-bytecode just fine
-tasks.named('compileJava', JavaCompile) {
-    options.release = 11
-}
-
-
-// Ensure API targets Java 11 so older versionsupport modules (1.8/1.12) can depend on it
-// Higher-target modules (17/21) can consume Java 11 bytecode without issue
-tasks.named('compileJava', JavaCompile) {
-    options.release = 11
 }

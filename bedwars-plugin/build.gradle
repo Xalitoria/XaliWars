@@ -1,14 +1,10 @@
 plugins {
     id 'net.minecrell.plugin-yml.bukkit' version '0.5.3'
-    id 'dev.racci.slimjar' version '2.0.2'
-}
-
-// Ensure plugin is compiled for Java 21 to be compatible with 1.20.4+/1.21 support modules
-tasks.named('compileJava', JavaCompile) {
-    options.release = 21
+    id 'dev.racci.slimjar' version '1.6.1'
 }
 
 repositories {
+    gradlePluginPortal()
     mavenCentral()
     mavenLocal()
     // Important Repos
@@ -17,11 +13,18 @@ repositories {
     maven { url = uri('https://repo.codemc.io/repository/maven-public/') } // VipFeatures
     maven { url = uri('https://simonsator.de/repo/') } // Party-and-Friends-MySQL-Edition-Spigot-API, Spigot-Party-API-For-RedisBungee
     maven { url = uri('https://maven.citizensnpcs.co/repo') } // citizens-main
-    maven { url = uri('https://repo.extendedclip.com/content/repositories/placeholderapi/') } // placeholderapi
+    exclusiveContent {
+        forRepository {
+            maven { url = uri('https://repo.extendedclip.com/content/repositories/placeholderapi/') }
+        }
+        filter {
+            includeGroup('me.clip')
+        }
+    }
     maven { url = uri('https://repo.cloudnetservice.eu/releases/') } // cloudnet-wrapper-jvm
     maven { url = uri('https://nexus.iridiumdevelopment.net/repository/maven-releases/') } // IridiumColorAPI
-    maven { url = uri('https://repo.tomkeuper.com/repository/releases/') } // slimjar
-    maven { url = uri('https://repo.alessiodp.com/releases/') } // slimjar - dependencies
+    maven { url = uri('https://repo.glaremasters.me/repository/public/') } // Flow-NBT
+    maven { url = uri('https://repo.alessiodp.com/releases/') } // Parties API
     maven { url = uri('https://jitpack.io') } // Jitpack (RTag) & TAB
 }
 
@@ -49,7 +52,7 @@ dependencies {
         exclude group: 'com.google.protobuf', module: 'protobuf-java'
     }
 
-    implementation 'dev.racci.slimjar:slimjar:2.0.2'
+    implementation 'dev.racci.slimjar:gradle-plugin:1.6.1'
     compileOnly 'de.simonsator:Party-and-Friends-MySQL-Edition-Spigot-API:1.5.4-RELEASE'
     compileOnly('de.simonsator:Spigot-Party-API-For-RedisBungee:1.0.3-SNAPSHOT') {
         exclude group: 'redis.clients', module: 'jedis'
@@ -68,7 +71,7 @@ dependencies {
     compileOnly 'com.github.NEZNAMY:TAB-API:5.0.7'
     compileOnly 'de.dytanic.cloudnet:cloudnet-wrapper-jvm:3.4.5-RELEASE'
     slim 'redis.clients:jedis:5.0.2'
-    slim 'com.flowpowered:flow-nbt:2.0.2'
+    slim 'com.flowpowered:flow-nbt:2.0.0'
     slim 'com.saicone.rtag:rtag:1.5.18'
     slim 'com.saicone.rtag:rtag-block:1.5.18'
     slim 'com.saicone.rtag:rtag-entity:1.5.18'
@@ -171,8 +174,4 @@ tasks.named('build') {
 tasks.named('slimJar') {
     dependsOn 'compileTestJava', 'test'
     mustRunAfter 'sourcesJar', 'generateTestEffectiveLombokConfig', 'processTestResources', 'delombok', 'javadocJar'
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.release = 11
 }

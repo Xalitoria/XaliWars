@@ -1,6 +1,6 @@
 dependencies {
     compileOnly project(':bedwars-api')
-    api 'com.flowpowered:flow-nbt:2.0.2'
+    api 'com.flowpowered:flow-nbt:2.0.0'
     compileOnly('org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT') {
         exclude group: 'commons-lang', module: 'commons-lang'
     }
@@ -10,18 +10,11 @@ dependencies {
     compileOnly 'commons-io:commons-io:2.11.0'
 }
 
-// Target Java 21 bytecode for this module.
-// Must cover compileTestJava too: ASP 4.0.0 is an `implementation` dependency, so it lands on the
-// test runtime classpath, and its metadata requires org.gradle.jvm.version 21.
-tasks.withType(JavaCompile).configureEach {
-    options.release = 21
-}
-
 repositories {
     mavenCentral()
     mavenLocal()
     maven { url = uri('https://hub.spigotmc.org/nexus/content/repositories/snapshots/') } // Spigot
     maven { url = uri('https://repo.papermc.io/repository/maven-public/') } // bungeecord-chat (dep of spigot-api)
     maven { url = uri('https://repo.infernalsuite.com/repository/maven-releases/') } // ASP:api
-    maven { url = uri('https://repo.tomkeuper.com/repository/releases/') } // Flow NBT
+    maven { url = uri('https://repo.glaremasters.me/repository/public/') } // Flow-NBT
 }

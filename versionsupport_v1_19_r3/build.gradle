@@ -6,10 +6,6 @@ dependencies {
     }
 }
 
-tasks.named('compileJava', JavaCompile) {
-    options.release = 17
-}
-
 repositories {
     // Important Repos
     mavenCentral()

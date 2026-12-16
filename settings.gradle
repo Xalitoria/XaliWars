@@ -1,8 +1,7 @@
 pluginManagement {
     repositories {
-        maven { url = uri('https://repo.tomkeuper.com/repository/releases/') } // SlimJar
-        mavenLocal()
         gradlePluginPortal()
+        mavenLocal()
         mavenCentral()
     }
 }
@@ -41,7 +40,3 @@ include ':versionsupport_v26_1'
 include ':versionsupport_v26_3'
 
 include ':versionsupport_common'
-
-
-// Enable type-safe project accessors for Kotlin DSL usages that remain
-enableFeaturePreview('TYPESAFE_PROJECT_ACCESSORS')

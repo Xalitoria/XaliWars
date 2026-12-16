@@ -11,10 +11,6 @@ dependencies {
     compileOnly 'com.saicone.rtag:rtag-item:1.5.16'
 }
 
-tasks.named('compileJava', JavaCompile) {
-    options.release = 21
-}
-
 repositories {
     // Important Repos
     mavenCentral()

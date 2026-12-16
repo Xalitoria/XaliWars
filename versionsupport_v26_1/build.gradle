@@ -11,11 +11,6 @@ dependencies {
     compileOnly 'com.saicone.rtag:rtag-item:1.5.18'
 }
 
-// Minecraft 26.x requires Java 25
-lombok {
-    version = '1.18.48' // first Lombok line that runs on javac 25
-}
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
