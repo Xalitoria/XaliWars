@@ -28,9 +28,9 @@ jobs:
       - name: Build plugin JAR
         run: ./gradlew -Dorg.gradle.java.installations.fromEnv=JAVA_HOME,JAVA_HOME_25_X64 clean build shadowJar --no-daemon --stacktrace
       - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: BedWars-${{ github.sha }}
           path: bedwars-plugin/build/libs/BedWars-*.jar
+          archive: false
           if-no-files-found: error
           retention-days: 30
