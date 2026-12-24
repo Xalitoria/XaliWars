@@ -41,6 +41,7 @@ import com.tomkeuper.bedwars.support.version.common.VersionCommon;
 import com.tomkeuper.bedwars.support.version.v26_1.despawnable.DespawnableAttributes;
 import com.tomkeuper.bedwars.support.version.v26_1.despawnable.DespawnableFactory;
 import com.tomkeuper.bedwars.support.version.v26_1.despawnable.DespawnableType;
+import com.tomkeuper.bedwars.support.version.v26_1.dragon.SuddenDeathDragonController;
 import com.tomkeuper.bedwars.support.version.v26_1.hologram.HoloLine;
 import com.tomkeuper.bedwars.support.version.v26_1.hologram.Hologram;
 import net.md_5.bungee.api.ChatMessageType;
@@ -93,11 +94,13 @@ import java.util.logging.Level;
 public class v26_1 extends VersionSupport {
 
     private final DespawnableFactory despawnableFactory;
+    private final SuddenDeathDragonController dragonController;
 
     public v26_1(Plugin plugin, String name) {
         super(plugin, name);
         loadDefaultEffects();
         this.despawnableFactory = new DespawnableFactory(this);
+        this.dragonController = new SuddenDeathDragonController(plugin);
     }
 
     @Override
@@ -369,8 +372,8 @@ public class v26_1 extends VersionSupport {
             return null;
         }
         EnderDragon ed = (EnderDragon) l.getWorld().spawnEntity(l, EntityType.ENDER_DRAGON);
-        ed.setPhase(EnderDragon.Phase.CIRCLING);
         ed.setGlowing(true);
+        dragonController.attach(ed, team, l);
         return ed;
     }
 
@@ -734,6 +737,7 @@ public class v26_1 extends VersionSupport {
     @Override
     public void registerVersionListeners() {
         new VersionCommon(this);
+        getPlugin().getServer().getPluginManager().registerEvents(dragonController, getPlugin());
     }
 
     @Override
