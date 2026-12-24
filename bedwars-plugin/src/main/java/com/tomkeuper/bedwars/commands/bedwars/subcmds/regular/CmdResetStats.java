@@ -27,6 +27,7 @@ import com.tomkeuper.bedwars.api.events.player.PlayerStatChangeEvent;
 import com.tomkeuper.bedwars.api.stats.IPlayerStats;
 import com.tomkeuper.bedwars.arena.SetupSession;
 import com.tomkeuper.bedwars.commands.bedwars.MainCommand;
+import com.tomkeuper.bedwars.levels.internal.PlayerLevel;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import com.tomkeuper.bedwars.stats.StatsHistory;
 import org.bukkit.Bukkit;
@@ -128,20 +129,22 @@ public class CmdResetStats extends SubCommand {
             stats.setFirstPlay(now);
             stats.setLastPlay(now);
             StatsHistory.clearAll(uuid);
+            PlayerLevel.getLevelByPlayer(uuid).reset();
 
             IPlayerStats toSave = stats;
             Bukkit.getScheduler().runTaskAsynchronously(BedWars.plugin, () -> BedWars.getRemoteDatabase().saveStats(toSave));
 
             BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats (all time)!")
+                    ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, and XP progress (all time)!")
             );
             return true;
         }
 
         Map<PlayerStatChangeEvent.StatType, Integer> removed = StatsHistory.clearSince(uuid, hours);
-        if (removed.isEmpty()) {
+        int xpRemoved = StatsHistory.clearXpSince(uuid, hours);
+        if (removed.isEmpty() && xpRemoved <= 0) {
             BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&eNo stats were recorded in the last " + label + " to clear.")
+                    ChatFormatting.parseLegacyMini("&eNo stats or XP were recorded in the last " + label + " to clear.")
             );
             return true;
         }
@@ -186,6 +189,10 @@ public class CmdResetStats extends SubCommand {
         if (games > 0) {
             stats.setGamesPlayed(Math.max(0, stats.getGamesPlayed() - games));
             summary.add("Games: -" + games);
+        }
+        if (xpRemoved > 0) {
+            PlayerLevel.getLevelByPlayer(uuid).removeXp(xpRemoved);
+            summary.add("XP: -" + xpRemoved);
         }
 
         if (stats.getFirstPlay() == null) stats.setFirstPlay(now);

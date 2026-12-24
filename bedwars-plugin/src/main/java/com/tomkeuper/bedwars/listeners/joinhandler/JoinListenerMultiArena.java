@@ -87,7 +87,7 @@ public class JoinListenerMultiArena implements Listener {
         Arena.sendLobbyCommandItems(p);
 
         p.setHealthScale(p.getMaxHealth());
-        p.setExp(0);
+        com.tomkeuper.bedwars.levels.internal.PlayerLevel.getLevelByPlayer(p.getUniqueId()).syncExpBar();
         p.setHealthScale(20);
         p.setFoodLevel(20);
     }

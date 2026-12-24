@@ -24,13 +24,15 @@ import com.tomkeuper.bedwars.BedWars;
 import com.tomkeuper.bedwars.api.events.player.PlayerLevelUpEvent;
 import com.tomkeuper.bedwars.api.events.player.PlayerXpGainEvent;
 import com.tomkeuper.bedwars.configuration.LevelsConfig;
+import com.tomkeuper.bedwars.stats.StatsHistory;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
 
 import java.text.NumberFormat;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @SuppressWarnings("WeakerAccess")
 public class PlayerLevel {
@@ -48,7 +50,7 @@ public class PlayerLevel {
     private boolean modified = false;
 
     private static final Map<UUID, PlayerLevel> levelByPlayer =
-            new HashMap<>(256, 0.75f);
+            new ConcurrentHashMap<>(256, 0.75f);
 
     private static final ThreadLocal<NumberFormat> NF = ThreadLocal.withInitial(() -> {
         NumberFormat f = NumberFormat.getInstance();
@@ -113,6 +115,34 @@ public class PlayerLevel {
         this.currentXp = currentXp;
         updateProgressBar();
         modified = false;
+        syncExpBar();
+    }
+
+    /**
+     * Sync the player's Minecraft XP bar with their BedWars level and progress percentage.
+     */
+    public void syncExpBar() {
+        int displayLevel = Math.max(0, this.level);
+        float progress = this.nextLevelCost > 0 ? (float) this.currentXp / (float) this.nextLevelCost : 0f;
+        if (progress < 0f) progress = 0f;
+        if (progress >= 1f) progress = 0.9999f;
+
+        if (Bukkit.isPrimaryThread()) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p != null && p.isOnline()) {
+                p.setLevel(displayLevel);
+                p.setExp(progress);
+            }
+        } else if (!BedWars.isShuttingDown()) {
+            float finalProgress = progress;
+            Bukkit.getScheduler().runTask(BedWars.plugin, () -> {
+                Player p = Bukkit.getPlayer(uuid);
+                if (p != null && p.isOnline()) {
+                    p.setLevel(displayLevel);
+                    p.setExp(finalProgress);
+                }
+            });
+        }
     }
 
     /**
@@ -147,7 +177,8 @@ public class PlayerLevel {
      * Get PlayerLevel by player.
      */
     public static PlayerLevel getLevelByPlayer(UUID player) {
-        return levelByPlayer.getOrDefault(player, new PlayerLevel(player, 1, 0));
+        PlayerLevel pl = levelByPlayer.get(player);
+        return pl != null ? pl : new PlayerLevel(player, 1, 0);
     }
 
     /**
@@ -194,10 +225,57 @@ public class PlayerLevel {
         PlayerXpGainEvent event = new PlayerXpGainEvent(Bukkit.getPlayer(uuid), xp, source);
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) return;
+        if (event.getAmount() > 0) {
+            StatsHistory.recordXp(uuid, event.getAmount());
+        }
         this.currentXp += event.getAmount();
         upgradeLevel();
         updateProgressBar();
         modified = true;
+        syncExpBar();
+    }
+
+    /**
+     * Remove xp from player, stepping down levels if necessary (clamped at level 1, 0 xp).
+     */
+    public void removeXp(int amount) {
+        if (amount <= 0) return;
+        int remaining = amount;
+        while (remaining > 0) {
+            if (this.currentXp >= remaining) {
+                this.currentXp -= remaining;
+                remaining = 0;
+            } else {
+                remaining -= this.currentXp;
+                if (this.level > 1) {
+                    this.level--;
+                    this.currentXp = LevelsConfig.getNextCost(this.level);
+                } else {
+                    this.currentXp = 0;
+                    remaining = 0;
+                }
+            }
+        }
+        setLevelName(this.level);
+        this.nextLevelCost = LevelsConfig.getNextCost(this.level);
+        updateProgressBar();
+        modified = true;
+        updateDatabase();
+        syncExpBar();
+    }
+
+    /**
+     * Reset player level and xp back to level 1 with 0 xp.
+     */
+    public void reset() {
+        this.level = 1;
+        this.currentXp = 0;
+        setLevelName(1);
+        this.nextLevelCost = LevelsConfig.getNextCost(1);
+        updateProgressBar();
+        modified = true;
+        updateDatabase();
+        syncExpBar();
     }
 
     /**
@@ -209,12 +287,14 @@ public class PlayerLevel {
         upgradeLevel();
         updateProgressBar();
         modified = true;
+        syncExpBar();
     }
 
     /**
      * Set player level.
      */
     public void setLevel(int level) {
+        if (level < 1) level = 1;
         this.level = level;
         nextLevelCost = LevelsConfig.getNextCost(level);
         this.levelName = ChatColor.translateAlternateColorCodes('&',
@@ -227,6 +307,7 @@ public class PlayerLevel {
                 : String.valueOf(nextLevelCost);
         updateProgressBar();
         modified = true;
+        syncExpBar();
     }
 
     /**
@@ -241,7 +322,7 @@ public class PlayerLevel {
      * Used to upgrade player level.
      */
     public void upgradeLevel() {
-        if (currentXp >= nextLevelCost) {
+        while (currentXp >= nextLevelCost && nextLevelCost > 0) {
             currentXp = currentXp - nextLevelCost;
             level++;
             nextLevelCost = LevelsConfig.getNextCost(level);

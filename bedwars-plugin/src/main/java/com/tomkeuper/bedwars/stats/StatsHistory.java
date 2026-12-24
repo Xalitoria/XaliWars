@@ -42,6 +42,7 @@ public final class StatsHistory {
 
     private static final long MAX_RETENTION_MS = TimeUnit.HOURS.toMillis(24);
     private static final Map<UUID, List<StatEntry>> history = new ConcurrentHashMap<>();
+    private static final Map<UUID, List<XpEntry>> xpHistory = new ConcurrentHashMap<>();
     private static final AtomicBoolean saveScheduled = new AtomicBoolean(false);
     private static final Object FILE_LOCK = new Object();
     private static File historyFile;
@@ -67,6 +68,45 @@ public final class StatsHistory {
             entries.add(new StatEntry(now, type));
         }
         scheduleSave();
+    }
+
+    public static void recordXp(@NotNull UUID uuid, int amount) {
+        if (amount <= 0) return;
+        long now = System.currentTimeMillis();
+        List<XpEntry> entries = xpHistory.computeIfAbsent(uuid, k -> Collections.synchronizedList(new ArrayList<>()));
+        synchronized (entries) {
+            pruneOldXp(entries, now);
+            entries.add(new XpEntry(now, amount));
+        }
+        scheduleSave();
+    }
+
+    public static int clearXpSince(@NotNull UUID uuid, long hours) {
+        long now = System.currentTimeMillis();
+        long cutoff = now - TimeUnit.HOURS.toMillis(hours);
+        List<XpEntry> entries = xpHistory.get(uuid);
+        if (entries == null) return 0;
+
+        int totalRemoved = 0;
+        synchronized (entries) {
+            pruneOldXp(entries, now);
+            Iterator<XpEntry> it = entries.iterator();
+            while (it.hasNext()) {
+                XpEntry entry = it.next();
+                if (entry.timestamp >= cutoff) {
+                    totalRemoved += entry.amount;
+                    it.remove();
+                }
+            }
+            if (entries.isEmpty()) {
+                xpHistory.remove(uuid);
+            }
+        }
+
+        if (totalRemoved > 0) {
+            saveAsync();
+        }
+        return totalRemoved;
     }
 
     @NotNull
@@ -102,12 +142,19 @@ public final class StatsHistory {
     }
 
     public static void clearAll(@NotNull UUID uuid) {
-        if (history.remove(uuid) != null) {
+        boolean removedStats = history.remove(uuid) != null;
+        boolean removedXp = xpHistory.remove(uuid) != null;
+        if (removedStats || removedXp) {
             saveAsync();
         }
     }
 
     private static void pruneOld(List<StatEntry> entries, long now) {
+        long oldestAllowed = now - MAX_RETENTION_MS;
+        entries.removeIf(e -> e.timestamp < oldestAllowed);
+    }
+
+    private static void pruneOldXp(List<XpEntry> entries, long now) {
         long oldestAllowed = now - MAX_RETENTION_MS;
         entries.removeIf(e -> e.timestamp < oldestAllowed);
     }
@@ -122,16 +169,25 @@ public final class StatsHistory {
                 UUID uuid = UUID.fromString(key);
                 List<String> raw = yml.getStringList(key);
                 List<StatEntry> loaded = Collections.synchronizedList(new ArrayList<>());
+                List<XpEntry> loadedXp = Collections.synchronizedList(new ArrayList<>());
                 for (String item : raw) {
-                    int sep = item.indexOf(':');
-                    if (sep <= 0 || sep >= item.length() - 1) continue;
-                    long ts = Long.parseLong(item.substring(0, sep));
+                    String[] parts = item.split(":");
+                    if (parts.length < 2) continue;
+                    long ts = Long.parseLong(parts[0]);
                     if (ts < oldestAllowed) continue;
-                    PlayerStatChangeEvent.StatType type = PlayerStatChangeEvent.StatType.valueOf(item.substring(sep + 1));
-                    loaded.add(new StatEntry(ts, type));
+                    if ("XP".equals(parts[1]) && parts.length >= 3) {
+                        int amt = Integer.parseInt(parts[2]);
+                        if (amt > 0) loadedXp.add(new XpEntry(ts, amt));
+                    } else {
+                        PlayerStatChangeEvent.StatType type = PlayerStatChangeEvent.StatType.valueOf(parts[1]);
+                        loaded.add(new StatEntry(ts, type));
+                    }
                 }
                 if (!loaded.isEmpty()) {
                     history.put(uuid, loaded);
+                }
+                if (!loadedXp.isEmpty()) {
+                    xpHistory.put(uuid, loadedXp);
                 }
             } catch (IllegalArgumentException ignored) {
             }
@@ -163,17 +219,31 @@ public final class StatsHistory {
         long oldestAllowed = now - MAX_RETENTION_MS;
         YamlConfiguration yml = new YamlConfiguration();
 
-        for (Map.Entry<UUID, List<StatEntry>> entry : history.entrySet()) {
-            List<StatEntry> list = entry.getValue();
+        Set<UUID> allUuids = new HashSet<>(history.keySet());
+        allUuids.addAll(xpHistory.keySet());
+
+        for (UUID uuid : allUuids) {
             List<String> serialized = new ArrayList<>();
-            synchronized (list) {
-                list.removeIf(e -> e.timestamp < oldestAllowed);
-                for (StatEntry se : list) {
-                    serialized.add(se.timestamp + ":" + se.type.name());
+            List<StatEntry> list = history.get(uuid);
+            if (list != null) {
+                synchronized (list) {
+                    list.removeIf(e -> e.timestamp < oldestAllowed);
+                    for (StatEntry se : list) {
+                        serialized.add(se.timestamp + ":" + se.type.name());
+                    }
+                }
+            }
+            List<XpEntry> xpList = xpHistory.get(uuid);
+            if (xpList != null) {
+                synchronized (xpList) {
+                    xpList.removeIf(e -> e.timestamp < oldestAllowed);
+                    for (XpEntry xe : xpList) {
+                        serialized.add(xe.timestamp + ":XP:" + xe.amount);
+                    }
                 }
             }
             if (!serialized.isEmpty()) {
-                yml.set(entry.getKey().toString(), serialized);
+                yml.set(uuid.toString(), serialized);
             }
         }
 
@@ -193,6 +263,16 @@ public final class StatsHistory {
         private StatEntry(long timestamp, PlayerStatChangeEvent.StatType type) {
             this.timestamp = timestamp;
             this.type = type;
+        }
+    }
+
+    private static final class XpEntry {
+        private final long timestamp;
+        private final int amount;
+
+        private XpEntry(long timestamp, int amount) {
+            this.timestamp = timestamp;
+            this.amount = amount;
         }
     }
 }

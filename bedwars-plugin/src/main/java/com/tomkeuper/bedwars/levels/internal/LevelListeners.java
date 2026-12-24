@@ -35,6 +35,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 
 import java.util.List;
 import java.util.UUID;
@@ -114,10 +115,37 @@ public class LevelListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onArenaLeave(PlayerLeaveArenaEvent e) {
         final UUID u = e.getPlayer().getUniqueId();
+        PlayerLevel current = PlayerLevel.getLevelByPlayer(u);
+        if (current != null) current.syncExpBar();
         Bukkit.getScheduler().runTaskAsynchronously(BedWars.plugin, () -> {
             PlayerLevel pl = PlayerLevel.getLevelByPlayer(u);
             if (pl != null) pl.updateDatabase();
         });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onArenaJoin(PlayerJoinArenaEvent e) {
+        if (e.isCancelled() || e.getPlayer() == null) return;
+        UUID u = e.getPlayer().getUniqueId();
+        Bukkit.getScheduler().runTask(BedWars.plugin, () -> PlayerLevel.getLevelByPlayer(u).syncExpBar());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onFirstSpawn(PlayerFirstSpawnEvent e) {
+        if (e.getPlayer() == null) return;
+        PlayerLevel.getLevelByPlayer(e.getPlayer().getUniqueId()).syncExpBar();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onReSpawn(PlayerReSpawnEvent e) {
+        if (e.getPlayer() == null) return;
+        PlayerLevel.getLevelByPlayer(e.getPlayer().getUniqueId()).syncExpBar();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onBukkitRespawn(PlayerRespawnEvent e) {
+        UUID u = e.getPlayer().getUniqueId();
+        Bukkit.getScheduler().runTask(BedWars.plugin, () -> PlayerLevel.getLevelByPlayer(u).syncExpBar());
     }
 
     @EventHandler

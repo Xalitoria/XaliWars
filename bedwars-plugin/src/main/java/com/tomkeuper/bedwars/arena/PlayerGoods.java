@@ -119,8 +119,7 @@ class PlayerGoods {
 
         /* prepare for arena */
         if (prepare) {
-            p.setExp(0);
-            p.setLevel(0);
+            com.tomkeuper.bedwars.levels.internal.PlayerLevel.getLevelByPlayer(p.getUniqueId()).syncExpBar();
             p.setHealthScale(20);
             p.setHealth(20);
             p.setFoodLevel(20);
@@ -210,8 +209,7 @@ class PlayerGoods {
         }
         player.getInventory().clear();
         player.getInventory().setArmorContents(null);
-        player.setLevel(level);
-        player.setExp(exp);
+        com.tomkeuper.bedwars.levels.internal.PlayerLevel.getLevelByPlayer(player.getUniqueId()).syncExpBar();
         player.setHealthScale(healthscale);
         try {
             player.setHealth(health);
