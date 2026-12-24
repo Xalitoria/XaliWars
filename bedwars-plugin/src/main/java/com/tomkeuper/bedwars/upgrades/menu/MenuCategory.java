@@ -27,6 +27,7 @@ import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.api.upgrades.MenuContent;
 import com.tomkeuper.bedwars.configuration.Sounds;
+import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -52,6 +53,9 @@ public class MenuCategory implements MenuContent {
         Language.saveIfNotExists(Messages.UPGRADES_CATEGORY_GUI_NAME_PATH + name.replace("category-", ""), "&8" + name);
         Language.saveIfNotExists(Messages.UPGRADES_CATEGORY_ITEM_NAME_PATH + name.replace("category-", ""), "&cName not set");
         Language.saveIfNotExists(Messages.UPGRADES_CATEGORY_ITEM_LORE_PATH + name.replace("category-", ""), Collections.singletonList("&cLore not set"));
+        if (name.equalsIgnoreCase("category-traps")) {
+            Language.saveIfNotExists(Messages.UPGRADES_TRAP_BED_DESTROYED, "&cYou cannot buy traps after your bed is destroyed!");
+        }
     }
 
     /**
@@ -75,14 +79,19 @@ public class MenuCategory implements MenuContent {
             im.setDisplayName(Language.getMsg(player, Messages.UPGRADES_CATEGORY_ITEM_NAME_PATH + name.replace("category-", "")));
             List<String> lore = Language.getList(player, Messages.UPGRADES_CATEGORY_ITEM_LORE_PATH + name.replace("category-", ""));
 
-            if (name.equalsIgnoreCase("traps")) {
-                int queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt(team.getArena().getGroup().toLowerCase() + "-upgrades-settings.trap-queue-limit");
-                if (queueLimit == 0) {
-                    queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt("default-upgrades-settings.trap-queue-limit");
-                }
-                if (queueLimit == team.getActiveTraps().size()) {
+            if (name.equalsIgnoreCase("category-traps")) {
+                if (team.isBedDestroyed()) {
                     lore.add("");
-                    lore.add(Language.getMsg(player, Messages.UPGRADES_TRAP_QUEUE_LIMIT));
+                    lore.add(Language.getMsg(player, Messages.UPGRADES_TRAP_BED_DESTROYED));
+                } else {
+                    int queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt(team.getArena().getGroup().toLowerCase() + "-upgrades-settings.trap-queue-limit");
+                    if (queueLimit == 0) {
+                        queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt("default-upgrades-settings.trap-queue-limit");
+                    }
+                    if (queueLimit <= team.getActiveTraps().size()) {
+                        lore.add("");
+                        lore.add(Language.getMsg(player, Messages.UPGRADES_TRAP_QUEUE_LIMIT));
+                    }
                 }
             }
             im.setLore(lore);
@@ -99,6 +108,13 @@ public class MenuCategory implements MenuContent {
     @Override
     public boolean onClick(Player player, ClickType clickType, ITeam team, boolean forFree, boolean announcePurchase, boolean announceAlreadyUnlocked, boolean openInv) {
         if (name.equalsIgnoreCase("category-traps")){
+            if (team.isBedDestroyed()) {
+                if (announceAlreadyUnlocked) {
+                    Sounds.playSound(ConfigPath.SOUNDS_INSUFF_MONEY, player);
+                    BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.UPGRADES_TRAP_BED_DESTROYED)));
+                }
+                return false;
+            }
             int queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt(team.getArena().getGroup().toLowerCase()+"-upgrades-settings.trap-queue-limit");
             if (queueLimit == 0){
                 queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt("default-upgrades-settings.trap-queue-limit");
@@ -106,7 +122,7 @@ public class MenuCategory implements MenuContent {
             if (queueLimit <= team.getActiveTraps().size()){
                 if (announceAlreadyUnlocked){
                     Sounds.playSound(ConfigPath.SOUNDS_INSUFF_MONEY, player);
-                    player.sendMessage(Language.getMsg(player, Messages.UPGRADES_TRAP_QUEUE_LIMIT));
+                    BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.UPGRADES_TRAP_QUEUE_LIMIT)));
                 }
                 return false;
             }

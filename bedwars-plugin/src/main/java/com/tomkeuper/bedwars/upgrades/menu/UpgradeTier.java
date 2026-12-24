@@ -21,19 +21,24 @@
 package com.tomkeuper.bedwars.upgrades.menu;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.api.upgrades.UpgradeAction;
 import com.tomkeuper.bedwars.upgrades.UpgradesManager;
 import com.tomkeuper.bedwars.upgrades.upgradeaction.*;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class UpgradeTier {
 
@@ -41,6 +46,7 @@ public class UpgradeTier {
     private String name;
     private List<UpgradeAction> upgradeActions = new ArrayList<>();
     private int cost;
+    private final Map<String, Integer> groupCosts = new HashMap<>();
     private Material currency;
 
     /**
@@ -50,10 +56,18 @@ public class UpgradeTier {
     public UpgradeTier(String parentName, String name, ItemStack displayItem, int cost, Material currency) {
         this.displayItem = BedWars.nms.addCustomData(displayItem, "MCONT_" + parentName);
         this.name = name;
-        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", parentName.replace("upgrade-", "")).replace("{tier}", name), "&cName not set");
-        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", parentName.replace("upgrade-", "")).replace("{tier}", name), Collections.singletonList("&cLore not set"));
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", parentName.replace("upgrade-", "")).replace("%bw_tier%", name), "&cName not set");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", parentName.replace("upgrade-", "")), Collections.singletonList("&cLore not set"));
         this.cost = cost;
         this.currency = currency;
+
+        ConfigurationSection groupCostsSection = BedWars.getUpgradeManager().getConfiguration().getYml()
+                .getConfigurationSection(parentName + "." + name + ".group-costs");
+        if (groupCostsSection != null) {
+            for (String groupKey : groupCostsSection.getKeys(false)) {
+                groupCosts.put(groupKey.toLowerCase(Locale.ROOT), groupCostsSection.getInt(groupKey));
+            }
+        }
 
         for (String action : BedWars.getUpgradeManager().getConfiguration().getYml().getStringList(parentName + "." + name + ".receive")) {
             String[] type = action.trim().split(":");
@@ -207,6 +221,26 @@ public class UpgradeTier {
     }
 
     public int getCost() {
+        return cost;
+    }
+
+    public int getCost(IArena arena) {
+        if (arena == null || groupCosts.isEmpty()) return cost;
+        String group = arena.getGroup();
+        if (group != null) {
+            Integer groupCost = groupCosts.get(group.toLowerCase(Locale.ROOT));
+            if (groupCost != null) return groupCost;
+        }
+        int maxInTeam = arena.getMaxInTeam();
+        if (maxInTeam == 1 && groupCosts.containsKey("solo")) {
+            return groupCosts.get("solo");
+        } else if (maxInTeam == 2 && groupCosts.containsKey("doubles")) {
+            return groupCosts.get("doubles");
+        } else if (maxInTeam == 3 && groupCosts.containsKey("3v3v3v3")) {
+            return groupCosts.get("3v3v3v3");
+        } else if (maxInTeam >= 4 && groupCosts.containsKey("4v4v4v4")) {
+            return groupCosts.get("4v4v4v4");
+        }
         return cost;
     }
 

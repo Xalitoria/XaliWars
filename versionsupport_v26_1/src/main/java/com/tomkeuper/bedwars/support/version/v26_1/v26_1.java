@@ -195,7 +195,7 @@ public class v26_1 extends VersionSupport {
 
     @Override
     public boolean isInvisibilityPotion(org.bukkit.inventory.@NotNull ItemStack itemStack) {
-        if (!itemStack.getType().equals(org.bukkit.Material.POTION)) return false;
+        if (!itemStack.getType().equals(org.bukkit.Material.POTION) && !itemStack.getType().equals(org.bukkit.Material.SPLASH_POTION)) return false;
 
         org.bukkit.inventory.meta.PotionMeta pm = (org.bukkit.inventory.meta.PotionMeta) itemStack.getItemMeta();
 

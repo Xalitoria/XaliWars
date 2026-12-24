@@ -72,7 +72,8 @@ public class MenuUpgrade implements MenuContent, TeamUpgrade {
         boolean highest = getTiers().size() == tier + 1 && team.getTeamUpgradeTiers().containsKey(getName());
         if (!highest) tier += 1;
         UpgradeTier ut = getTiers().get(tier);
-        boolean afford = BedWars.getUpgradeManager().getMoney(player, ut.getCurrency()) >= ut.getCost();
+        int cost = ut.getCost(team.getArena());
+        boolean afford = BedWars.getUpgradeManager().getMoney(player, ut.getCurrency()) >= cost;
 
         ItemStack i = new ItemStack(tiers.get(tier).getDisplayItem());
         ItemMeta im = i.getItemMeta();
@@ -91,22 +92,26 @@ public class MenuUpgrade implements MenuContent, TeamUpgrade {
         im.setDisplayName(Language.getMsg(player, Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", this.getName().replace("upgrade-", "")).replace("%bw_tier%", ut.getName())).replace("%bw_color%", color));
 
         List<String> lore = new ArrayList<>();
-        String currencyMsg = BedWars.getUpgradeManager().getCurrencyMsg(player, ut);
+        String currencyMsg = BedWars.getUpgradeManager().getCurrencyMsg(player, cost, ut.getCurrency());
         for (String s : Language.getList(player, Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", this.getName().replace("upgrade-", "")))){
             if (s.contains("{tier_")){
                 // Get tier number from placeholder
                 String result = s.replaceAll(".*_([0-9]+)_.*", "$1");
+                int tierIndex = Integer.parseInt(result) - 1;
+                if (tierIndex < 0 || tierIndex >= tiers.size()) continue;
 
                 String tierColor = Messages.FORMAT_UPGRADE_TIER_LOCKED;
-                if (Integer.valueOf(result)-1 <= team.getTeamUpgradeTiers().getOrDefault(getName(), -1)) {
+                if (tierIndex <= team.getTeamUpgradeTiers().getOrDefault(getName(), -1)) {
                     tierColor = Messages.FORMAT_UPGRADE_TIER_UNLOCKED;
                 }
 
                 //get current tier. Note: placeholder number doesnt match array index.
-                UpgradeTier upgradeTier = tiers.get(Integer.valueOf(result)-1);
+                UpgradeTier upgradeTier = tiers.get(tierIndex);
+                int tierCost = upgradeTier.getCost(team.getArena());
+                String tierCurrencyMsg = BedWars.getUpgradeManager().getCurrencyMsg(player, tierCost, upgradeTier.getCurrency());
 
-                lore.add(s.replace("{tier_" + result + "_cost}", String.valueOf(upgradeTier.getCost()))
-                        .replace("{tier_" + result + "_currency}", currencyMsg)
+                lore.add(s.replace("{tier_" + result + "_cost}", String.valueOf(tierCost))
+                        .replace("{tier_" + result + "_currency}", tierCurrencyMsg)
                         .replace("{tier_" + result + "_color}", Language.getMsg(player, tierColor)));
 
             } else {
@@ -144,14 +149,15 @@ public class MenuUpgrade implements MenuContent, TeamUpgrade {
         UpgradeTier ut;
         if (getTiers().size() - 1 > tier) {
             ut = getTiers().get(tier + 1);
+            int cost = ut.getCost(team.getArena());
 
             if (!forFree){
                 int money = BedWars.getUpgradeManager().getMoney(player, ut.getCurrency());
-                if (money < ut.getCost()) {
+                if (money < cost) {
                     Sounds.playSound(ConfigPath.SOUNDS_INSUFF_MONEY, player);
                     BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.SHOP_INSUFFICIENT_MONEY)
-                            .replace("%bw_currency%", BedWars.getUpgradeManager().getCurrencyMsg(player, ut))
-                            .replace("%bw_amount%", String.valueOf(ut.getCost() - money))));
+                            .replace("%bw_currency%", BedWars.getUpgradeManager().getCurrencyMsg(player, cost, ut.getCurrency()))
+                            .replace("%bw_amount%", String.valueOf(cost - money))));
                     player.closeInventory();
                     return false;
                 }
@@ -163,9 +169,9 @@ public class MenuUpgrade implements MenuContent, TeamUpgrade {
 
             if (!forFree){
                 if (ut.getCurrency() == Material.AIR) {
-                    BedWars.getEconomy().buyAction(player, ut.getCost());
+                    BedWars.getEconomy().buyAction(player, cost);
                 } else {
-                    BedWars.getAPI().getShopUtil().takeMoney(player, ut.getCurrency(), ut.getCost());
+                    BedWars.getAPI().getShopUtil().takeMoney(player, ut.getCurrency(), cost);
                 }
             }
 

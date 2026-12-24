@@ -68,7 +68,13 @@ public class Sounds {
         addDefSound(SOUNDS_BED_DESTROY, BedWars.getForCurrentVersion("ENDERDRAGON_GROWL", "ENTITY_ENDERDRAGON_GROWL", "ENTITY_ENDER_DRAGON_GROWL"));
         addDefSound(SOUNDS_BED_DESTROY_OWN, BedWars.getForCurrentVersion("WITHER_DEATH", "ENTITY_WITHER_DEATH", "ENTITY_WITHER_DEATH"));
         addDefSound(SOUNDS_INSUFF_MONEY, BedWars.getForCurrentVersion("VILLAGER_NO", "ENTITY_VILLAGER_NO", "ENTITY_VILLAGER_NO"));
-        addDefSound(SOUNDS_BOUGHT, BedWars.getForCurrentVersion("VILLAGER_YES", "ENTITY_VILLAGER_YES", "ENTITY_VILLAGER_YES"));
+        String boughtSound = BedWars.getForCurrentVersion("NOTE_PLING", "BLOCK_NOTE_PLING", "BLOCK_NOTE_BLOCK_PLING");
+        String existingBoughtSound = yml.getString(SOUNDS_BOUGHT + ".sound");
+        if ("ENTITY_VILLAGER_YES".equalsIgnoreCase(existingBoughtSound) || "VILLAGER_YES".equalsIgnoreCase(existingBoughtSound)) {
+            yml.set(SOUNDS_BOUGHT + ".sound", boughtSound);
+            yml.set(SOUNDS_BOUGHT + ".pitch", 2.0);
+        }
+        addDefSound(SOUNDS_BOUGHT, boughtSound, 1f, 2f);
 
         addDefSound(NextEvent.BEDS_DESTROY.getSoundPath(), BedWars.getForCurrentVersion("ENDERDRAGON_GROWL", "ENTITY_ENDERDRAGON_GROWL", "ENTITY_ENDER_DRAGON_GROWL"));
         addDefSound(NextEvent.DIAMOND_GENERATOR_TIER_II.getSoundPath(), BedWars.getForCurrentVersion("LEVEL_UP", "ENTITY_PLAYER_LEVELUP", "ENTITY_PLAYER_LEVELUP"));
@@ -124,6 +130,10 @@ public class Sounds {
     }
 
     private static void addDefSound(String path, String value) {
+        addDefSound(path, value, 1f, 1f);
+    }
+
+    private static void addDefSound(String path, String value, float volume, float pitch) {
         // convert old paths
         if (getSounds().getYml().get(path) != null && getSounds().getYml().get(path + ".volume") == null) {
             String temp = getSounds().getYml().getString(path);
@@ -131,8 +141,8 @@ public class Sounds {
             getSounds().getYml().set(path + ".sound", temp);
         }
         getSounds().getYml().addDefault(path + ".sound", value);
-        getSounds().getYml().addDefault(path + ".volume", 1);
-        getSounds().getYml().addDefault(path + ".pitch", 1);
+        getSounds().getYml().addDefault(path + ".volume", volume);
+        getSounds().getYml().addDefault(path + ".pitch", pitch);
     }
 
     public static  void playsoundArea(String path, Location location, float x, float y){

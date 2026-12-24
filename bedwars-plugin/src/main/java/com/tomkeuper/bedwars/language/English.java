@@ -428,12 +428,16 @@ public class English extends Language {
         addContentMessages(yml, "ladder", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Ladder", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Useful to save cats stuck in", "&7trees.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "obsidian", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Obsidian", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Extreme protection for your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "wood", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Wood", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "pointed-dripstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Pointed Dripstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "oak-button", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Oak Button", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Handy buttons for redstone or", "&7blocking placements.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_MELEE, "&8Melee", "&aMelee", Collections.singletonList("&eClick to view!"));
 
         addContentMessages(yml, "stone-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Stone Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "iron-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Iron Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "diamond-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Diamond Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "netherite-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Netherite Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "mace", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Mace", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Deal devastating smash damage", "&7when falling onto enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "stick", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Stick (KnockBack I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "&8Armor", "&aArmor", Collections.singletonList("&eClick to view!"));
@@ -444,6 +448,8 @@ public class English extends Language {
                 "", "&7Iron leggings and boots which", "&7you will always spawn with.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "diamond-armor", ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "%bw_color%Permanent Diamond Armor", Arrays.asList("&7Cost: %bw_cost% %bw_currency%",
                 "", "&7Diamond leggings and boots which", "&7you will always crush with.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "netherite-armor", ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "%bw_color%Permanent Netherite Armor", Arrays.asList("&7Cost: %bw_cost% %bw_currency%",
+                "", "&7Netherite leggings and boots", "&7which you will always spawn with.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "&8Tools", "&aTools", Collections.singletonList("&eClick to view!"));
 
@@ -460,12 +466,16 @@ public class English extends Language {
         addContentMessages(yml, "bow1", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Bow", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "bow2", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Bow (Power I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "bow3", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Bow (Power I, Punch I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "trident1", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Trident", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "trident2", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Trident (Loyalty I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "trident3", ConfigPath.SHOP_PATH_CATEGORY_RANGED, "%bw_color%Trident (Loyalty II, Riptide I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "&8Potions", "&aPotions", Collections.singletonList("&eClick to view!"));
 
         addContentMessages(yml, "speed-potion", ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "%bw_color%Speed II Potion (45 seconds)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "jump-potion", ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "%bw_color%Jump V Potion (45 seconds)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "invisibility", ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "%bw_color%Invisibility Potion (30 seconds)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "invisibility-splash", ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "%bw_color%Splash Invisibility Potion (25 seconds)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw to grant 25 seconds of", "&7invisibility on impact.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "&8Utility", "&aUtility", Collections.singletonList("&eClick to view!"));
 
@@ -489,6 +499,8 @@ public class English extends Language {
         addContentMessages(yml, "sponge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Sponge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for soaking up water.",
                 "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "tower", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Compact Pop-up Tower", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Place a compact pop-up", "&7tower defense!", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "lava-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Lava Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for slowing and burning", "&7approaching enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "wind-charge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Wind Charge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         //
         yml.addDefault(Messages.MEANING_NO_TRAP, "No trap!");
@@ -516,9 +528,37 @@ public class English extends Language {
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "forge").replace("%bw_tier%", "tier-4"), "%bw_color%Molten Forge");
         yml.addDefault(Messages.UPGRADES_CATEGORY_ITEM_NAME_PATH + "traps", "&eBuy a trap");
         yml.addDefault(Messages.UPGRADES_CATEGORY_ITEM_LORE_PATH + "traps", Arrays.asList("&7Purchased traps will be", "&7queued on the right.", "", "&eClick to browse!"));
-        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "swords").replace("%bw_tier%", "tier-1"), "%bw_color%Sharpened Swords");
-        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "swords"),
-                Arrays.asList("&7Your team permanently gains", "&7Sharpness I on all swords and", "&7axes!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));
+        String swordsTier1NamePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "swords").replace("%bw_tier%", "tier-1");
+        String swordsLorePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "swords");
+        List<String> legacySwordsLore = Arrays.asList("&7Your team permanently gains", "&7Sharpness I on all swords and", "&7axes!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", "");
+        List<String> swordsLore = Arrays.asList("&7Your team permanently gains", "&7Sharpness on all swords and", "&7axes!", "",
+                "{tier_1_color}Tier 1: Sharpness I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Sharpness II, &b{tier_2_cost} {tier_2_currency}", "");
+        if ("%bw_color%Sharpened Swords".equals(yml.getString(swordsTier1NamePath))) {
+            yml.set(swordsTier1NamePath, "%bw_color%Sharpened Swords I");
+        }
+        if (legacySwordsLore.equals(yml.getStringList(swordsLorePath))) {
+            yml.set(swordsLorePath, swordsLore);
+        }
+        yml.addDefault(swordsTier1NamePath, "%bw_color%Sharpened Swords I");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "swords").replace("%bw_tier%", "tier-2"), "%bw_color%Sharpened Swords II");
+        yml.addDefault(swordsLorePath, swordsLore);
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "thorns").replace("%bw_tier%", "tier-1"), "%bw_color%Thorns");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "thorns"),
+                Arrays.asList("&7Your team permanently gains", "&7Thorns I on all armor pieces!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "fire-aspect").replace("%bw_tier%", "tier-1"), "%bw_color%Flaming Blades");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "fire-aspect"),
+                Arrays.asList("&7Your team permanently gains", "&7Fire Aspect I on all swords and", "&7axes!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-1"), "%bw_color%Agile Boots I");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-2"), "%bw_color%Agile Boots II");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-3"), "%bw_color%Agile Boots III");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-4"), "%bw_color%Agile Boots IV");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots"),
+                Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
+                        "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                        "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                        "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                        "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", ""));
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "armor").replace("%bw_tier%", "tier-1"), "%bw_color%Reinforced Armor I");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "armor"),
                 Arrays.asList("&7Your team permanently gains", "&7Protection on all armor pieces!", "", "{tier_1_color}Tier 1: Protection I, &b{tier_1_cost} {tier_1_currency}",
@@ -565,6 +605,7 @@ public class English extends Language {
         yml.addDefault(Messages.UPGRADES_SEPARATOR_ITEM_LORE_PATH + "back", Collections.singletonList("&7To Upgrades & Traps"));
         yml.addDefault(Messages.UPGRADES_CATEGORY_GUI_NAME_PATH + "traps", "&8Queue a trap");
         yml.addDefault(Messages.UPGRADES_TRAP_QUEUE_LIMIT, "&cTrap queue full!");
+        yml.addDefault(Messages.UPGRADES_TRAP_BED_DESTROYED, "&cYou cannot buy traps after your bed is destroyed!");
         yml.addDefault(Messages.UPGRADES_TRAP_DEFAULT_MSG, "&c&l%bw_trap% was set off!");
         yml.addDefault(Messages.UPGRADES_TRAP_DEFAULT_TITLE, "&cTRAP TRIGGERED!");
         yml.addDefault(Messages.UPGRADES_TRAP_DEFAULT_SUBTITLE, "&fYour %bw_trap% has been triggered!");

@@ -40,6 +40,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.UUID;
@@ -65,6 +66,25 @@ public class UpgradesManager {
     }
 
     public void init(){
+        Language.saveIfNotExists(Messages.UPGRADES_TRAP_BED_DESTROYED, "&cYou cannot buy traps after your bed is destroyed!");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "swords").replace("%bw_tier%", "tier-2"), "%bw_color%Sharpened Swords II");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "thorns").replace("%bw_tier%", "tier-1"), "%bw_color%Thorns");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "thorns"),
+                Arrays.asList("&7Your team permanently gains", "&7Thorns I on all armor pieces!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "fire-aspect").replace("%bw_tier%", "tier-1"), "%bw_color%Flaming Blades");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "fire-aspect"),
+                Arrays.asList("&7Your team permanently gains", "&7Fire Aspect I on all swords and", "&7axes!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-1"), "%bw_color%Agile Boots I");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-2"), "%bw_color%Agile Boots II");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-3"), "%bw_color%Agile Boots III");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-4"), "%bw_color%Agile Boots IV");
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots"),
+                Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
+                        "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                        "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                        "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                        "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", ""));
+
         String name;
         for (String index : upgrades.getYml().getConfigurationSection("").getKeys(false)) {
             name = index;

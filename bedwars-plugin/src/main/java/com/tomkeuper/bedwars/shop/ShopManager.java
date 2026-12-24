@@ -23,6 +23,7 @@ package com.tomkeuper.bedwars.shop;
 import com.tomkeuper.bedwars.BedWars;
 import com.tomkeuper.bedwars.api.configuration.ConfigManager;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
+import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.api.shop.IShopManager;
 import com.tomkeuper.bedwars.shop.listeners.*;
@@ -320,7 +321,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     0, 1, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "fireball", 22, "tier1",
-                    BedWars.getForCurrentVersion("FIREBALL", "FIREBALL", "FIRE_CHARGE"), 0, 1, false, 40, "iron", false, false);
+                    BedWars.getForCurrentVersion("FIREBALL", "FIREBALL", "FIRE_CHARGE"), 0, 1, false, 50, "iron", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "fireball", "tier1", "fireball", BedWars.getForCurrentVersion("FIREBALL", "FIREBALL", "FIRE_CHARGE"),
                     0, 1, "", "", "Fireball", false);
 
@@ -361,6 +362,120 @@ public class ShopManager extends ConfigManager implements IShopManager {
 
         }
 
+        // Add new default items and upgrades for both fresh and existing shops
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS)) {
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", 28, "tier1",
+                        "POINTED_DRIPSTONE", 0, 4, false, 16, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", "tier1", "pointed-dripstone",
+                        "POINTED_DRIPSTONE", 0, 4, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".oak-button")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", 29, "tier1",
+                        "OAK_BUTTON", 0, 8, false, 16, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", "tier1", "oak-button",
+                        "OAK_BUTTON", 0, 8, "", "", "", false);
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE)) {
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-sword")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", 23, "tier1",
+                        "NETHERITE_SWORD", 0, 1, false, 6, "emerald", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "tier1", "sword",
+                        "NETHERITE_SWORD", 0, 1, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".mace")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", 24, "tier1",
+                        "MACE", 0, 1, false, 8, "emerald", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "tier1", "mace",
+                        "MACE", 0, 1, "", "", "", false);
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_ARMOR)) {
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-armor")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "netherite-armor", 22, "tier1",
+                        "NETHERITE_BOOTS", 0, 1, false, 9, "emerald", true, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "netherite-armor", "tier1", "boots",
+                        "NETHERITE_BOOTS", 0, 1, "", "", "", true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "netherite-armor", "tier1", "leggings",
+                        "NETHERITE_LEGGINGS", 0, 1, "", "", "", true);
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS)) {
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pickaxe")
+                    && !getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pickaxe." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier5")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "pickaxe", 20, "tier5",
+                        "NETHERITE_PICKAXE", 0, 1, true, 9, "gold", true, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "pickaxe", "tier5", "netherite-pickaxe",
+                        "NETHERITE_PICKAXE", 0, 1, "DIG_SPEED 1", "", "", false);
+            }
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".axe")
+                    && !getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".axe." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier5")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", 21, "tier5",
+                        "NETHERITE_AXE", 0, 1, true, 9, "gold", true, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", "tier5", "netherite-axe",
+                        "NETHERITE_AXE", 0, 1, "DIG_SPEED 1", "", "", false);
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_RANGED)) {
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_RANGED + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".trident1")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident1", 23, "tier1",
+                        "TRIDENT", 0, 1, false, 2, "emerald", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident1", "tier1", "trident",
+                        "TRIDENT", 0, 1, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_RANGED + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".trident2")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident2", 24, "tier1",
+                        "TRIDENT", 0, 1, true, 4, "emerald", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident2", "tier1", "trident",
+                        "TRIDENT", 0, 1, "LOYALTY 1", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_RANGED + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".trident3")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident3", 25, "tier1",
+                        "TRIDENT", 0, 1, true, 6, "emerald", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident3", "tier1", "trident",
+                        "TRIDENT", 0, 1, "LOYALTY 2,RIPTIDE 1", "", "", false);
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_POTIONS)) {
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_POTIONS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".invisibility-splash")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "invisibility-splash", 22, "tier1",
+                        "SPLASH_POTION", 14, 1, false, 5, "emerald", false, false);
+                addBuyPotion(ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "invisibility-splash", "tier1", "invisibility-splash",
+                        "SPLASH_POTION", 14, 1, "", "INVISIBILITY 25 1", "Invisibility Splash Potion");
+            }
+        }
+
+        if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY)) {
+            String fireballCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".fireball."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+            String fireballCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".fireball."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+            if (!isFirstTime() && getYml().getInt(fireballCostPath) == 40 && "iron".equalsIgnoreCase(getYml().getString(fireballCurrencyPath))) {
+                getYml().set(fireballCostPath, 50);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".lava-bucket")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", 32, "tier1",
+                        "LAVA_BUCKET", 0, 1, false, 50, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", "tier1", "lava-bucket",
+                        "LAVA_BUCKET", 0, 1, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wind-charge")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", 33, "tier1",
+                        "WIND_CHARGE", 0, 4, false, 64, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", "tier1", "wind-charge",
+                        "WIND_CHARGE", 0, 4, "", "", "", false);
+            }
+        }
+
+        if (getYml().get(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-armor") != null) {
+            getYml().addDefault(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-armor" + "." + ConfigPath.SHOP_CATEGORY_CONTENT_WEIGHT, 3);
+        }
         if (getYml().get(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".diamond-armor") != null) {
             getYml().addDefault(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".diamond-armor" + "." + ConfigPath.SHOP_CATEGORY_CONTENT_WEIGHT, 2);
         }
@@ -389,6 +504,8 @@ public class ShopManager extends ConfigManager implements IShopManager {
     }
 
     public void loadShop() {
+        ensureDefaultShopMessages();
+
         //Quick Buy Button
         ItemStack button = BedWars.nms.createItemStack(getYml().getString(ConfigPath.SHOP_SETTINGS_QUICK_BUY_BUTTON_MATERIAL),
                 getYml().getInt(ConfigPath.SHOP_SETTINGS_QUICK_BUY_BUTTON_AMOUNT), (short) getYml().getInt(ConfigPath.SHOP_SETTINGS_QUICK_BUY_BUTTON_DATA));
@@ -579,6 +696,36 @@ public class ShopManager extends ConfigManager implements IShopManager {
         if (!itemName.isEmpty()) {
             getYml().addDefault(path + "name", itemName);
         }
+    }
+
+    private void ensureDefaultShopMessages() {
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", "%bw_color%Pointed Dripstone",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", "%bw_color%Oak Button",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Handy buttons for redstone or", "&7blocking placements.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "%bw_color%Netherite Sword",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "%bw_color%Mace",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Deal devastating smash damage", "&7when falling onto enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "netherite-armor", "%bw_color%Permanent Netherite Armor",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Netherite leggings and boots", "&7which you will always spawn with.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident1", "%bw_color%Trident",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident2", "%bw_color%Trident (Loyalty I)",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident3", "%bw_color%Trident (Loyalty II, Riptide I)",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "invisibility-splash", "%bw_color%Splash Invisibility Potion (25 seconds)",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw to grant 25 seconds of", "&7invisibility on impact.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", "%bw_color%Lava Bucket",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for slowing and burning", "&7approaching enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", "%bw_color%Wind Charge",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+    }
+
+    private void saveShopItemMessages(String category, String content, String name, java.util.List<String> lore) {
+        Language.saveIfNotExists(Messages.SHOP_CONTENT_TIER_ITEM_NAME.replace("%category%", category).replace("%content%", content), name);
+        Language.saveIfNotExists(Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", category).replace("%content%", content), lore);
     }
 
     public ShopIndex getShop() {

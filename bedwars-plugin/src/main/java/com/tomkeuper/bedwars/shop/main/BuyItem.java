@@ -21,6 +21,7 @@
 package com.tomkeuper.bedwars.shop.main;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.shop.IBuyItem;
 import com.tomkeuper.bedwars.api.arena.team.TeamEnchant;
@@ -75,10 +76,9 @@ public class BuyItem implements IBuyItem {
             ItemMeta imm = itemStack.getItemMeta();
             String[] enchant = yml.getString(path + ".enchants").split(",");
             for (String enc : enchant) {
-                String[] stuff = enc.split(" ");
-                try {
-                    Enchantment.getByName(stuff[0]);
-                } catch (Exception ex) {
+                String[] stuff = enc.trim().split(" ");
+                Enchantment resolved = resolveEnchantment(stuff[0]);
+                if (resolved == null) {
                     BedWars.plugin.getLogger().severe("BuyItem: Invalid enchants " + stuff[0] + " at: " + path + ".enchants");
                     continue;
                 }
@@ -91,12 +91,12 @@ public class BuyItem implements IBuyItem {
                         continue;
                     }
                 }
-                imm.addEnchant(Enchantment.getByName(stuff[0]), ieee, true);
+                imm.addEnchant(resolved, ieee, true);
             }
             itemStack.setItemMeta(imm);
         }
 
-        if (yml.get(path + ".potion") != null && (itemStack.getType() == Material.POTION)) {
+        if (yml.get(path + ".potion") != null && (itemStack.getItemMeta() instanceof PotionMeta)) {
             // 1.16+ custom color
             if (yml.getString(path + ".potion-color") != null && !yml.getString(path + ".potion-color").isEmpty()) {
                 itemStack = BedWars.nms.setTag(itemStack, "CustomPotionColor", yml.getString(path + ".potion-color"));
@@ -133,7 +133,7 @@ public class BuyItem implements IBuyItem {
             }
 
             itemStack = BedWars.nms.setTag(itemStack, "Potion", "minecraft:water");
-            if (parent.getItemStack().getType() == Material.POTION && imm != null && !imm.getCustomEffects().isEmpty()) {
+            if (parent.getItemStack().getItemMeta() instanceof PotionMeta && imm != null && !imm.getCustomEffects().isEmpty()) {
                 ItemStack parentItemStack = parent.getItemStack();
                 if (parentItemStack.getItemMeta() != null) {
                     PotionMeta potionMeta = (PotionMeta) parentItemStack.getItemMeta();
@@ -189,7 +189,9 @@ public class BuyItem implements IBuyItem {
             }
             if (im != null) {
                 for (TeamEnchant e : arena.getTeam(player).getArmorsEnchantments()) {
-                    im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                    if (BedWarsTeam.canApplyArmorEnchantment(i, e.getEnchantment())) {
+                        im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                    }
                 }
                 if (permanent || unbreakable) BedWars.nms.setUnbreakable(im);
                 i.setItemMeta(im);
@@ -337,5 +339,18 @@ public class BuyItem implements IBuyItem {
     @Override
     public void setUnbreakable(boolean permanent) {
         this.unbreakable = permanent;
+    }
+
+    private static Enchantment resolveEnchantment(String name) {
+        if (name == null || name.isEmpty()) return null;
+        Enchantment ench = Enchantment.getByName(name.toUpperCase());
+        if (ench != null) return ench;
+        try {
+            Class<?> nsKeyClass = Class.forName("org.bukkit.NamespacedKey");
+            Object key = nsKeyClass.getMethod("minecraft", String.class).invoke(null, name.toLowerCase());
+            return (Enchantment) Enchantment.class.getMethod("getByKey", nsKeyClass).invoke(null, key);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 }

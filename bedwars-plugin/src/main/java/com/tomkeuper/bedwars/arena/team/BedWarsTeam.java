@@ -459,7 +459,7 @@ public class BedWarsTeam implements ITeam {
         if (!getSwordsEnchantments().isEmpty()) {
             for (ItemStack i : p.getInventory().getContents()) {
                 if (i == null) continue;
-                if (nms.isSword(i)) {
+                if (nms.isSword(i) || nms.isAxe(i)) {
                     ItemMeta im = i.getItemMeta();
                     for (TeamEnchant e : getSwordsEnchantments()) {
                         im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
@@ -475,7 +475,9 @@ public class BedWarsTeam implements ITeam {
                 if (nms.isArmor(i)) {
                     ItemMeta im = i.getItemMeta();
                     for (TeamEnchant e : getArmorsEnchantments()) {
-                        im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                        if (canApplyArmorEnchantment(i, e.getEnchantment())) {
+                            im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                        }
                     }
                     i.setItemMeta(im);
                 }
@@ -689,6 +691,7 @@ public class BedWarsTeam implements ITeam {
      * Used when someone buys a bew enchantment with apply == bow
      */
     public void addBowEnchantment(Enchantment e, int a) {
+        getBowsEnchantments().removeIf(en -> en.getEnchantment().equals(e));
         getBowsEnchantments().add(new Enchant(e, a));
         for (Player p : getMembers()) {
             for (ItemStack i : p.getInventory().getContents()) {
@@ -707,6 +710,7 @@ public class BedWarsTeam implements ITeam {
      * Used when someone buys a new enchantment with apply == sword
      */
     public void addSwordEnchantment(Enchantment e, int a) {
+        getSwordsEnchantments().removeIf(en -> en.getEnchantment().equals(e));
         getSwordsEnchantments().add(new Enchant(e, a));
         for (Player p : getMembers()) {
             for (ItemStack i : p.getInventory().getContents()) {
@@ -725,11 +729,12 @@ public class BedWarsTeam implements ITeam {
      * Used when someone buys a new enchantment with apply == armor
      */
     public void addArmorEnchantment(Enchantment e, int a) {
+        getArmorsEnchantments().removeIf(en -> en.getEnchantment().equals(e));
         getArmorsEnchantments().add(new Enchant(e, a));
         for (Player p : getMembers()) {
             for (ItemStack i : p.getInventory().getArmorContents()) {
                 if (i == null) continue;
-                if (nms.isArmor(i)) {
+                if (nms.isArmor(i) && canApplyArmorEnchantment(i, e)) {
                     ItemMeta im = i.getItemMeta();
                     im.addEnchant(e, a, true);
                     i.setItemMeta(im);
@@ -751,6 +756,14 @@ public class BedWarsTeam implements ITeam {
                 }
             }
         }, 20L);
+    }
+
+    public static boolean canApplyArmorEnchantment(ItemStack item, Enchantment enchantment) {
+        if (item == null || enchantment == null) return false;
+        if (enchantment.equals(Enchantment.PROTECTION_FALL) || enchantment.equals(Enchantment.DEPTH_STRIDER)) {
+            return item.getType().name().endsWith("_BOOTS");
+        }
+        return true;
     }
 
     /**

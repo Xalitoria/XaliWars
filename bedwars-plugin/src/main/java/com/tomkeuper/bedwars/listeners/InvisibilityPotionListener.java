@@ -159,13 +159,14 @@ public class InvisibilityPotionListener implements Listener {
                 Player player = (Player) entity;
 
                 IArena a = Arena.getArenaByPlayer(player);
-                if (a == null) return;
+                if (a == null || a.isSpectator(player)) continue;
 
                 double intensity = event.getIntensity(player);
 
                 for (PotionEffect effect : event.getPotion().getEffects()) {
                     if (effect.getType().equals(PotionEffectType.INVISIBILITY)) {
                         int duration = (int) (effect.getDuration() * intensity);
+                        if (duration <= 0) continue;
                         PotionEffect pe = new PotionEffect(PotionEffectType.INVISIBILITY, duration, effect.getAmplifier());
                         player.addPotionEffect(pe, true);
                         handleInvisibility(player, a, pe);

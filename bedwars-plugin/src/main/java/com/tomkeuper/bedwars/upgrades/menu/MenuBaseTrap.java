@@ -72,6 +72,7 @@ public class MenuBaseTrap implements MenuContent, EnemyBaseEnterTrap, TeamUpgrad
         String nPath = name.replace("base-trap-", "");
         Language.saveIfNotExists(Messages.UPGRADES_BASE_TRAP_ITEM_NAME_PATH + nPath, "&cName not set");
         Language.saveIfNotExists(Messages.UPGRADES_BASE_TRAP_ITEM_LORE_PATH + nPath, Collections.singletonList("&cLore not set"));
+        Language.saveIfNotExists(Messages.UPGRADES_TRAP_BED_DESTROYED, "&cYou cannot buy traps after your bed is destroyed!");
         if (BedWars.getUpgradeManager().getConfiguration().getBoolean(name + ".custom-announce")) {
             Language.saveIfNotExists(Messages.UPGRADES_TRAP_CUSTOM_MSG + nPath, "Edit path: " + Messages.UPGRADES_TRAP_CUSTOM_MSG + nPath);
             Language.saveIfNotExists(Messages.UPGRADES_TRAP_CUSTOM_TITLE + nPath, "Edit path: " + Messages.UPGRADES_TRAP_CUSTOM_TITLE + nPath);
@@ -198,7 +199,8 @@ public class MenuBaseTrap implements MenuContent, EnemyBaseEnterTrap, TeamUpgrad
         ItemStack i = displayItem.clone();
         ItemMeta im = i.getItemMeta();
         if (im != null) {
-            boolean afford = BedWars.getUpgradeManager().getMoney(player, currency) >= cost;
+            boolean bedDestroyed = team.isBedDestroyed();
+            boolean afford = !bedDestroyed && BedWars.getUpgradeManager().getMoney(player, currency) >= cost;
             String color;
             if (afford) {
                 color = Language.getMsg(player, Messages.FORMAT_UPGRADE_COLOR_CAN_AFFORD);
@@ -213,7 +215,9 @@ public class MenuBaseTrap implements MenuContent, EnemyBaseEnterTrap, TeamUpgrad
             lore.add(Language.getMsg(player, Messages.FORMAT_UPGRADE_TRAP_COST).replace("%bw_cost%", String.valueOf(cost)).replace("%bw_currency%", currencyMsg)
                     .replace("%bw_currency_color%", String.valueOf(BedWars.getUpgradeManager().getCurrencyColor(currency))));
             lore.add("");
-            if (afford) {
+            if (bedDestroyed) {
+                lore.add(Language.getMsg(player, Messages.UPGRADES_TRAP_BED_DESTROYED));
+            } else if (afford) {
                 lore.add(Language.getMsg(player, Messages.UPGRADES_LORE_REPLACEMENT_CLICK_TO_BUY).replace("%bw_color%", color));
             } else {
                 lore.add(Language.getMsg(player, Messages.UPGRADES_LORE_REPLACEMENT_INSUFFICIENT_MONEY).replace("%bw_currency%", currencyMsg).replace("%bw_color%", color));
@@ -227,6 +231,14 @@ public class MenuBaseTrap implements MenuContent, EnemyBaseEnterTrap, TeamUpgrad
 
     @Override
     public boolean onClick(Player player, ClickType clickType, ITeam team, boolean forFree, boolean announcePurchase, boolean announceAlreadyUnlocked, boolean openInv) {
+        if (team.isBedDestroyed()) {
+            if (announceAlreadyUnlocked) {
+                Sounds.playSound(ConfigPath.SOUNDS_INSUFF_MONEY, player);
+                BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.UPGRADES_TRAP_BED_DESTROYED)));
+            }
+            return false;
+        }
+
         int queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt(team.getArena().getGroup().toLowerCase() + "-upgrades-settings.trap-queue-limit");
         if (queueLimit == 0) {
             queueLimit = BedWars.getUpgradeManager().getConfiguration().getInt("default-upgrades-settings.trap-queue-limit");
