@@ -572,6 +572,7 @@ public class BedWars extends JavaPlugin {
                 new TeamSelectorItemHandler("team-selector", this, api)
         );
         com.tomkeuper.bedwars.arena.team.TeamSelectorGUI.init();
+        com.tomkeuper.bedwars.utils.PlayerHeadCache.init();
 
         /* Initialize instances */
         shopCache = new ShopCache();
@@ -1080,11 +1081,6 @@ public class BedWars extends JavaPlugin {
             ItemBuilder builder = new ItemBuilder(material).setDurability((short) data);
             if (enchanted) builder.setGlow(true);
 
-            // Default Head
-            if (material.name().equals("PLAYER_HEAD") || material.name().equals("SKULL_ITEM") && data == 3) {
-                builder.setSkull("MrCeasar");
-            }
-
             ItemStack itemStack = builder.build();
             ItemStack finalItemStack = nms.addCustomData(itemStack, "preGameItem");
 
@@ -1131,11 +1127,6 @@ public class BedWars extends JavaPlugin {
             ItemBuilder builder = new ItemBuilder(material).setDurability((short) data);
             if (enchanted) builder.setGlow(true);
 
-            // Default Head
-            if ((material.name().equals("SKULL_ITEM") && data == 3) || material.name().equals("PLAYER_HEAD")) {
-                builder.setSkull("MrCeasar");
-            }
-
             ItemStack itemStack = builder.build();
             ItemStack finalItemStack = nms.addCustomData(itemStack, "spectatorItem");
 
@@ -1181,11 +1172,6 @@ public class BedWars extends JavaPlugin {
 
             ItemBuilder builder = new ItemBuilder(material).setDurability((short) data);
             if (enchanted) builder.setGlow(true);
-
-            // Default Head
-            if (material.name().equals("PLAYER_HEAD") || material.name().equals("SKULL_ITEM") && data == 3) {
-                builder.setSkull("MrCeasar");
-            }
 
             ItemStack itemStack = builder.build();
             ItemStack finalItemStack = nms.addCustomData(itemStack, "lobbyItem");

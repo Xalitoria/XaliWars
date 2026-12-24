@@ -635,8 +635,53 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    @Nullable
+    public String getPlayerSkinTexture(Player player) {
+        if (player == null) return null;
+        try {
+            var profile = ((CraftPlayer) player).getProfile();
+            if (profile != null) {
+                for (var prop : profile.properties().get("textures")) {
+                    if (prop != null && prop.value() != null && !prop.value().isEmpty()) {
+                        return prop.value();
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    @Override
+    public org.bukkit.inventory.ItemStack createPlayerHead(Player player, @Nullable String cachedBase64) {
+        org.bukkit.inventory.ItemStack head = new org.bukkit.inventory.ItemStack(Material.PLAYER_HEAD);
+        if (player != null) {
+            String liveTexture = getPlayerSkinTexture(player);
+            if (liveTexture != null) {
+                if (head.getItemMeta() instanceof org.bukkit.inventory.meta.SkullMeta skullMeta) {
+                    skullMeta.setOwnerProfile(player.getPlayerProfile());
+                    head.setItemMeta(skullMeta);
+                    return head;
+                }
+                return SkullTexture.setTexture(head, liveTexture);
+            }
+        }
+        if (cachedBase64 != null && !cachedBase64.isEmpty()) {
+            try {
+                return SkullTexture.setTexture(head, cachedBase64);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (player != null && head.getItemMeta() instanceof org.bukkit.inventory.meta.SkullMeta skullMeta) {
+            skullMeta.setOwningPlayer(player);
+            head.setItemMeta(skullMeta);
+        }
+        return head;
+    }
+
+    @Override
     public org.bukkit.inventory.ItemStack getPlayerHead(Player player, org.bukkit.inventory.ItemStack copyTagFrom) {
-        org.bukkit.inventory.ItemStack head = SkullTexture.getTexturedHead(player.getUniqueId().toString());
+        org.bukkit.inventory.ItemStack head = createPlayerHead(player, null);
 
         if (copyTagFrom != null) {
             var tag = getTag(copyTagFrom);

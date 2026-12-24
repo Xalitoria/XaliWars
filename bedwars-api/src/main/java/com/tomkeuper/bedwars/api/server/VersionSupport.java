@@ -524,6 +524,21 @@ public abstract class VersionSupport {
     public abstract ItemStack getPlayerHead(Player player, @Nullable ItemStack copyTagFrom);
 
     /**
+     * Extract the base64 skin texture value directly from an online player's profile without network requests.
+     */
+    @Nullable
+    public String getPlayerSkinTexture(Player player) {
+        return null;
+    }
+
+    /**
+     * Create a player head using the player's live profile if available, or a cached base64 texture otherwise.
+     */
+    public ItemStack createPlayerHead(Player player, @Nullable String cachedBase64) {
+        return getPlayerHead(player, null);
+    }
+
+    /**
      * This will send the player spawn packet after a player re-spawn.
      * <p>
      * Show the target player to players and spectators in the arena.
