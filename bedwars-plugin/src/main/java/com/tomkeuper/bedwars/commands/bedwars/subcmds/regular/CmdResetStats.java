@@ -130,19 +130,41 @@ public class CmdResetStats extends SubCommand {
             stats.setLastPlay(now);
             StatsHistory.clearAll(uuid);
             PlayerLevel.getLevelByPlayer(uuid).reset();
+            boolean coinsCleared = false;
+            double removedCoinsAmount = 0;
             if (BedWars.getEconomy().isEconomy()) {
                 double balance = BedWars.getEconomy().getMoney(p);
                 if (balance > 0) {
                     BedWars.getEconomy().buyAction(p, balance);
+                    double after = BedWars.getEconomy().getMoney(p);
+                    if (after > 0.009) {
+                        BedWars.getEconomy().buyAction(p, after);
+                        after = BedWars.getEconomy().getMoney(p);
+                    }
+                    removedCoinsAmount = Math.max(0, balance - after);
+                    coinsCleared = after <= 0.009;
+                } else {
+                    coinsCleared = true;
                 }
             }
 
             IPlayerStats toSave = stats;
             Bukkit.getScheduler().runTaskAsynchronously(BedWars.plugin, () -> BedWars.getRemoteDatabase().saveStats(toSave));
 
-            BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, and coins (all time)!")
-            );
+            if (!BedWars.getEconomy().isEconomy()) {
+                BedWars.plugin.adventure().player(p).sendMessage(
+                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, and XP (all time)! &7(No Vault economy hooked)")
+                );
+            } else if (!coinsCleared) {
+                BedWars.plugin.adventure().player(p).sendMessage(
+                        ChatFormatting.parseLegacyMini("&aCleared stats, level, and XP (all time), &cbut your economy plugin refused to withdraw coins &7(check console).")
+                );
+            } else {
+                String coinInfo = removedCoinsAmount > 0 ? " &7(Coins: -" + (long) Math.round(removedCoinsAmount) + ")" : "";
+                BedWars.plugin.adventure().player(p).sendMessage(
+                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, and coins (all time)!" + coinInfo)
+                );
+            }
             return true;
         }
 

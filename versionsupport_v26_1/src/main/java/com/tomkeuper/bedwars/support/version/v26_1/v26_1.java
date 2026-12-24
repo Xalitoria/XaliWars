@@ -749,6 +749,19 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void registerWoodPickupListener(java.util.function.BiConsumer<Player, org.bukkit.entity.Item> onPickup) {
+        if (onPickup == null) return;
+        getPlugin().getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOW, ignoreCancelled = true)
+            public void onEntityPickup(org.bukkit.event.entity.EntityPickupItemEvent e) {
+                if (e.getEntity() instanceof Player p) {
+                    onPickup.accept(p, e.getItem());
+                }
+            }
+        }, getPlugin());
+    }
+
+    @Override
     public void sendPlayerSpawnPackets(Player respawned, IArena arena) {
         if (respawned == null) return;
         if (arena == null) return;

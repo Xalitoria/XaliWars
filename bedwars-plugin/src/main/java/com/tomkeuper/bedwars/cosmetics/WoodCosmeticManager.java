@@ -21,21 +21,30 @@
 package com.tomkeuper.bedwars.cosmetics;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.api.arena.GameState;
+import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
 import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
+import com.tomkeuper.bedwars.arena.Arena;
 import com.tomkeuper.bedwars.configuration.Sounds;
+import com.tomkeuper.bedwars.listeners.BreakPlace;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -146,6 +155,7 @@ public final class WoodCosmeticManager implements Listener {
         loadFromDisk();
 
         Bukkit.getPluginManager().registerEvents(this, BedWars.plugin);
+        BedWars.nms.registerWoodPickupListener(WoodCosmeticManager::handleWoodPickup);
     }
 
     public static void init() {
@@ -259,6 +269,61 @@ public final class WoodCosmeticManager implements Listener {
             mat = Material.matchMaterial(DEFAULT_SKIN_ID);
         }
         return mat;
+    }
+
+    public static boolean isWoodCosmeticMaterial(@Nullable Material material) {
+        if (material == null) return false;
+        String name = material.name();
+        if (byMaterialName.containsKey(name)) return true;
+        return name.endsWith("_PLANKS")
+                || name.endsWith("_LOG")
+                || name.endsWith("_WOOD")
+                || name.endsWith("_STEM")
+                || name.endsWith("_HYPHAE")
+                || name.equals("BAMBOO_BLOCK")
+                || name.equals("STRIPPED_BAMBOO_BLOCK")
+                || name.equals("BAMBOO_MOSAIC")
+                || name.equals("WOOD");
+    }
+
+    public static boolean isStrippableWood(@Nullable Material material) {
+        if (material == null) return false;
+        String name = material.name();
+        if (name.startsWith("STRIPPED_")) return false;
+        return name.endsWith("_LOG")
+                || name.endsWith("_WOOD")
+                || name.endsWith("_STEM")
+                || name.endsWith("_HYPHAE")
+                || name.equals("BAMBOO_BLOCK");
+    }
+
+    private static void handleWoodPickup(@NotNull Player player, @NotNull Item itemEntity) {
+        IArena arena = Arena.getArenaByPlayer(player);
+        if (arena == null || arena.getStatus() != GameState.playing || !arena.isPlayer(player)) return;
+        ItemStack stack = itemEntity.getItemStack();
+        if (stack == null || !isWoodCosmeticMaterial(stack.getType())) return;
+        Material equipped = getEquippedMaterial(player.getUniqueId());
+        if (equipped != null && stack.getType() != equipped) {
+            itemEntity.setItemStack(new ItemStack(equipped, stack.getAmount()));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onAxeStripLog(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block block = e.getClickedBlock();
+        if (block == null || !isStrippableWood(block.getType())) return;
+        ItemStack hand = e.getItem();
+        if (hand == null || (!BedWars.nms.isAxe(hand) && !hand.getType().name().endsWith("_AXE"))) return;
+
+        Player p = e.getPlayer();
+        boolean inArena = Arena.getArenaByPlayer(p) != null
+                || Arena.getArenaByIdentifier(block.getWorld().getName()) != null;
+        boolean inLobby = BedWars.getLobbyWorld().equalsIgnoreCase(block.getWorld().getName())
+                && !BreakPlace.isBuildSession(p);
+        if (inArena || inLobby) {
+            e.setCancelled(true);
+        }
     }
 
     public static void unlockAndEquip(@NotNull UUID uuid, @NotNull String materialName) {

@@ -20,7 +20,9 @@
 
 package com.tomkeuper.bedwars.support.vault;
 
+import com.tomkeuper.bedwars.BedWars;
 import com.tomkeuper.bedwars.api.economy.IEconomy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.entity.Player;
 
 public class WithEconomy implements IEconomy {
@@ -29,23 +31,65 @@ public class WithEconomy implements IEconomy {
 
     @Override
     public boolean isEconomy() {
-        return true;
+        return economy != null;
     }
 
     @Override
     public double getMoney(Player p) {
-        return economy.getBalance(p);
+        if (economy == null || p == null) return 0;
+        double bal = economy.getBalance(p);
+        if (bal <= 0 && p.getWorld() != null) {
+            double worldBal = economy.getBalance(p, p.getWorld().getName());
+            if (worldBal > bal) bal = worldBal;
+        }
+        return bal;
     }
 
     @Override
     public void giveMoney(Player p, double money) {
-        economy.depositPlayer (p, money);
+        if (economy == null || p == null || money <= 0) return;
+        EconomyResponse res = economy.depositPlayer(p, money);
+        if (res == null || !res.transactionSuccess()) {
+            res = economy.depositPlayer(p, p.getWorld().getName(), money);
+        }
+        if (res == null || !res.transactionSuccess()) {
+            economy.depositPlayer(p.getName(), money);
+        }
     }
 
     @Override
     public void buyAction(Player p, double cost) {
-        if (economy == null || p == null || cost <= 0) return;
-        economy.withdrawPlayer(p, cost);
+        withdraw(p, cost);
+    }
+
+    @SuppressWarnings("deprecation")
+    public static boolean withdraw(Player p, double cost) {
+        if (economy == null || p == null || cost <= 0) return false;
+        EconomyResponse res = economy.withdrawPlayer(p, cost);
+        if (res != null && res.transactionSuccess()) return true;
+
+        if (p.getWorld() != null) {
+            res = economy.withdrawPlayer(p, p.getWorld().getName(), cost);
+            if (res != null && res.transactionSuccess()) return true;
+        }
+
+        res = economy.withdrawPlayer(p.getName(), cost);
+        if (res != null && res.transactionSuccess()) return true;
+
+        if (p.getWorld() != null) {
+            res = economy.withdrawPlayer(p.getName(), p.getWorld().getName(), cost);
+            if (res != null && res.transactionSuccess()) return true;
+        }
+
+        double floored = Math.floor(cost * 100.0) / 100.0;
+        if (floored > 0 && floored < cost) {
+            res = economy.withdrawPlayer(p, floored);
+            if (res != null && res.transactionSuccess()) return true;
+        }
+
+        BedWars.plugin.getLogger().warning("Vault withdraw failed for " + p.getName() + " (amount=" + cost + "): "
+                + (res != null ? res.errorMessage : "null response"));
+        return false;
     }
 
     public static void setEconomy(net.milkbowl.vault.economy.Economy economy) {

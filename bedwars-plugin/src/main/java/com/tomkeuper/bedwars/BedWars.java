@@ -881,7 +881,19 @@ public class BedWars extends JavaPlugin {
     }
 
     public static IEconomy getEconomy() {
-        return economy;
+        if ((economy == null || !economy.isEconomy()) && Bukkit.getPluginManager().getPlugin("Vault") != null) {
+            try {
+                RegisteredServiceProvider<net.milkbowl.vault.economy.Economy> rsp =
+                        Bukkit.getServicesManager().getRegistration(net.milkbowl.vault.economy.Economy.class);
+                if (rsp != null && rsp.getProvider() != null) {
+                    WithEconomy.setEconomy(rsp.getProvider());
+                    if (plugin != null) plugin.vaultEconomyLoaded = true;
+                    economy = new WithEconomy();
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return economy != null ? economy : new NoEconomy();
     }
 
     public static ConfigManager getGeneratorsCfg() {

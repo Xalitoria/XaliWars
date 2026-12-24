@@ -578,6 +578,12 @@ public abstract class VersionSupport {
     }
 
     /**
+     * Register a pickup listener (1.12+ EntityPickupItemEvent) for converting picked-up wood cosmetics.
+     */
+    public void registerWoodPickupListener(java.util.function.BiConsumer<Player, Item> onPickup) {
+    }
+
+    /**
      * This will send the player spawn packet after a player re-spawn.
      * <p>
      * Show the target player to players and spectators in the arena.

@@ -32,11 +32,13 @@ import com.tomkeuper.bedwars.arena.Arena;
 import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -47,10 +49,14 @@ import java.util.Map;
 
 public class ResourceChestFeature implements Listener {
 
+    private static final String DEFAULT_DEPOSIT_MSG =
+            "&aDeposited %bw_color%%bw_amount% %bw_currency% &ainto the %bw_chest%! &7(Total: %bw_color%%bw_total%&7)";
+    private static final String DEFAULT_FULL_CHEST_MSG = "&cThe chest is full!";
+
     private static ResourceChestFeature instance;
 
     private ResourceChestFeature() {
-        Language.saveIfNotExists(Messages.INTERACT_CHEST_DEPOSIT, "&aDeposited %bw_color%%bw_amount% %bw_currency% &ainto the %bw_chest%! &7(Total: %bw_color%%bw_total%&7)");
+        Language.saveIfNotExists(Messages.INTERACT_CHEST_DEPOSIT, DEFAULT_DEPOSIT_MSG);
         Bukkit.getPluginManager().registerEvents(this, BedWars.plugin);
     }
 
@@ -93,18 +99,31 @@ public class ResourceChestFeature implements Listener {
         return type.name();
     }
 
-    @EventHandler(ignoreCancelled = true)
+    private static void sendChatMessage(Player player, String msg) {
+        if (player == null || msg == null || msg.isEmpty()) return;
+        if (msg.contains("<") && msg.contains(">")) {
+            try {
+                BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(msg));
+                return;
+            } catch (Throwable ignored) {
+                // Fall back to direct Bukkit legacy message below
+            }
+        }
+        player.sendMessage(ChatColor.translateAlternateColorCodes('&', msg));
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
     public void onLeftClickChest(PlayerInteractEvent e) {
+        if (e.getAction() != Action.LEFT_CLICK_BLOCK) return;
         IArena arena = Arena.getArenaByPlayer(e.getPlayer());
         if (arena == null) return;
         if (arena.getStatus() != GameState.playing) return;
-        if (e.getAction() != Action.LEFT_CLICK_BLOCK) return;
 
         // get the clicked block and verify it's a chest or ender chest
         Block block = e.getClickedBlock();
         if (block == null) return;
 
-        boolean isChest = block.getType() == Material.CHEST;
+        boolean isChest = block.getType() == Material.CHEST || block.getType() == Material.TRAPPED_CHEST;
         boolean isEnderChest = block.getType() == Material.ENDER_CHEST;
         if (!isChest && !isEnderChest) return;
 
@@ -114,8 +133,8 @@ public class ResourceChestFeature implements Listener {
         if (team == null) return;
 
         // only deposit iron, gold, diamond, or emerald in hand
-        ItemStack hand = e.getItem();
-        if (hand == null || !isDepositResource(hand.getType())) return;
+        ItemStack hand = e.getItem() != null ? e.getItem() : BedWars.nms.getItemInHand(player);
+        if (hand == null || hand.getAmount() <= 0 || !isDepositResource(hand.getType())) return;
 
         // determine which inventory to deposit into
         Inventory inventory;
@@ -130,7 +149,10 @@ public class ResourceChestFeature implements Listener {
             if (owner == null) {
                 int isRad = arena.getConfig().getInt(ConfigPath.ARENA_ISLAND_RADIUS);
                 for (ITeam t : arena.getTeams()) {
-                    if (t.getSpawn().distance(block.getLocation()) <= isRad) {
+                    if (t.getSpawn() != null
+                            && t.getSpawn().getWorld() != null
+                            && t.getSpawn().getWorld().equals(block.getWorld())
+                            && t.getSpawn().distance(block.getLocation()) <= isRad) {
                         owner = t;
                         break;
                     }
@@ -141,7 +163,7 @@ public class ResourceChestFeature implements Listener {
             }
             inventory = (owner instanceof BedWarsTeam)
                     ? ((BedWarsTeam) owner).getTeamChestInventory()
-                    : ((Chest) block.getState()).getBlockInventory();
+                    : ((Chest) block.getState()).getInventory();
         } else {
             inventory = player.getEnderChest();
         }
@@ -160,39 +182,50 @@ public class ResourceChestFeature implements Listener {
             String color = getCurrencyColor(depositedType);
             String currencyName = getCurrencyName(depositedType, inserted);
             String chestName = isEnderChest ? "Ender Chest" : "Team Chest";
-            String msg = Language.getMsg(player, Messages.INTERACT_CHEST_DEPOSIT)
+            String template = Language.getMsg(player, Messages.INTERACT_CHEST_DEPOSIT);
+            if (template == null || template.trim().isEmpty() || "MISSING_LANG".equals(template.trim())) {
+                template = DEFAULT_DEPOSIT_MSG;
+            }
+            String msg = template
                     .replace("%bw_color%", color)
                     .replace("%bw_amount%", String.valueOf(inserted))
                     .replace("%bw_currency%", currencyName)
                     .replace("%bw_chest%", chestName)
                     .replace("%bw_total%", String.valueOf(total));
-            BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(msg));
+            sendChatMessage(player, msg);
         }
     }
 
     private int safeDeposit(Player player, ItemStack hand, Inventory inventory) {
-        ItemStack toStore = hand.clone();
+        int attempted = hand.getAmount();
+        if (attempted <= 0) return 0;
 
+        ItemStack toStore = hand.clone();
         Map<Integer, ItemStack> leftovers = inventory.addItem(toStore);
 
-        int attempted = hand.getAmount();
         int notInserted = leftovers.values().stream()
                 .mapToInt(ItemStack::getAmount)
                 .sum();
         int inserted = attempted - notInserted;
 
         if (inserted <= 0) {
-            BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.INTERACT_FULL_CHEST)));
+            String fullMsg = Language.getMsg(player, Messages.INTERACT_FULL_CHEST);
+            if (fullMsg == null || fullMsg.trim().isEmpty() || "MISSING_LANG".equals(fullMsg.trim())) {
+                fullMsg = DEFAULT_FULL_CHEST_MSG;
+            }
+            sendChatMessage(player, fullMsg);
             return 0;
         }
 
-        int newAmount = hand.getAmount() - inserted;
+        int newAmount = attempted - inserted;
         if (newAmount > 0) {
-            hand.setAmount(newAmount);
-            player.getInventory().setItem(player.getInventory().getHeldItemSlot(), hand);
+            ItemStack updated = hand.clone();
+            updated.setAmount(newAmount);
+            player.getInventory().setItem(player.getInventory().getHeldItemSlot(), updated);
         } else {
             player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
         }
+        player.updateInventory();
         return inserted;
     }
 }
