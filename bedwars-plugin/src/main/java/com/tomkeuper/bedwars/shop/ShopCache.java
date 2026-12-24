@@ -139,7 +139,7 @@ public class ShopCache implements IShopCache {
             for (ItemStack i : p.getInventory().getContents()) {
                 if (i == null) continue;
                 if (i.getType() == Material.AIR) continue;
-                if (BedWars.nms.getShopUpgradeIdentifier(i).equals(cc.getIdentifier())) {
+                if (cc.getIdentifier().equalsIgnoreCase(BedWars.nms.getShopUpgradeIdentifier(i))) {
                     p.getInventory().remove(i);
                 }
             }
@@ -162,9 +162,9 @@ public class ShopCache implements IShopCache {
      */
     @Override
     public ICachedItem getCachedItem(String identifier) {
-        // Exact match only (scoped identifiers)
+        if (identifier == null) return null;
         for (CachedItem ci : cachedItems) {
-            if (ci.getCc().getIdentifier().equals(identifier)) return ci;
+            if (ci.getCc().getIdentifier().equalsIgnoreCase(identifier)) return ci;
         }
         return null;
     }
@@ -174,16 +174,18 @@ public class ShopCache implements IShopCache {
      */
     @Override
     public boolean hasCachedItem(ICategoryContent cc) {
+        if (cc == null) return false;
         for (CachedItem ci : cachedItems) {
-            if (ci.getCc() == cc) return true;
+            if (ci.getCc() == cc || ci.getCc().getIdentifier().equalsIgnoreCase(cc.getIdentifier())) return true;
         }
         return false;
     }
 
     @Override
     public ICachedItem getCachedItem(ICategoryContent cc) {
+        if (cc == null) return null;
         for (CachedItem ci : cachedItems) {
-            if (ci.getCc() == cc) return ci;
+            if (ci.getCc() == cc || ci.getCc().getIdentifier().equalsIgnoreCase(cc.getIdentifier())) return ci;
         }
         return null;
     }

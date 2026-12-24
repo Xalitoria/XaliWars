@@ -169,7 +169,7 @@ public class PlayerQuickBuyCache implements IPlayerQuickBuyCache {
         if (cc == null){
             element = " ";
         } else {
-            addQuickElement(new QuickBuyElement(cc.getIdentifier(), slot));
+            addQuickElement(new QuickBuyElement(cc, slot));
             element = cc.getIdentifier();
         }
         if (updateSlots.containsKey(slot)){
@@ -214,8 +214,10 @@ public class PlayerQuickBuyCache implements IPlayerQuickBuyCache {
      */
     @Override
     public boolean hasCategoryContent(ICategoryContent cc) {
+        if (cc == null) return false;
         for (IQuickBuyElement q : getElements()) {
-            if (q.getCategoryContent() == cc) return true;
+            ICategoryContent qc = q.getCategoryContent();
+            if (qc != null && (qc == cc || qc.getIdentifier().equalsIgnoreCase(cc.getIdentifier()))) return true;
         }
         return false;
     }

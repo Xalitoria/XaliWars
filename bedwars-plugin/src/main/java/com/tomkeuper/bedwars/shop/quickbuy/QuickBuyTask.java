@@ -91,7 +91,14 @@ public class QuickBuyTask extends BukkitRunnable {
                 for (Map.Entry<Integer, String> entry : items.entrySet()) {
                     if (entry.getValue().isEmpty()) continue;
                     if (entry.getValue().equals(" ")) continue;
-                    QuickBuyElement e = new QuickBuyElement(entry.getValue(), entry.getKey());
+                    String path = entry.getValue();
+                    if ("tools-category.category-content.efficiency-shears".equalsIgnoreCase(path)) {
+                        boolean hasShears = items.values().stream()
+                                .anyMatch(v -> "tools-category.category-content.shears".equalsIgnoreCase(v));
+                        if (hasShears) continue;
+                        path = "tools-category.category-content.shears";
+                    }
+                    QuickBuyElement e = new QuickBuyElement(path, entry.getKey());
                     if (e.isLoaded()) {
                         cache.addQuickElement(e);
                     }

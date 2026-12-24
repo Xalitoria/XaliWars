@@ -38,6 +38,12 @@ public class QuickBuyElement implements IQuickBuyElement {
         this.slot = slot;
     }
 
+    public QuickBuyElement(ICategoryContent categoryContent, int slot){
+        this.categoryContent = categoryContent;
+        if (this.categoryContent != null) this.loaded = true;
+        this.slot = slot;
+    }
+
     @Override
     public boolean isLoaded() {
         return loaded;

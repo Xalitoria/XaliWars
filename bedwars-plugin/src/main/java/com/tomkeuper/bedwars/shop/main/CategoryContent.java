@@ -201,8 +201,8 @@ public class CategoryContent implements ICategoryContent {
         if (event.isCancelled()) return false;
 
 
-        // Check inventory has space
-        if (player.getInventory().firstEmpty() == -1){
+        // Check inventory has space (upgrading a permanent tool replaces the existing item in place)
+        if (player.getInventory().firstEmpty() == -1 && !(isPermanent() && shopCache.hasCachedItem(this))){
             Sounds.playSound(ConfigPath.SOUNDS_INSUFF_MONEY, player);
             BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(getMsg(player, Messages.UPGRADES_LORE_REPLACEMENT_INSUFFICIENT_SPACE)));
             return false;
@@ -356,7 +356,10 @@ public class CategoryContent implements ICategoryContent {
     }
 
     public boolean hasQuick(IPlayerQuickBuyCache c) {
-        for (IQuickBuyElement q : c.getElements()) if (q.getCategoryContent() == this) return true;
+        for (IQuickBuyElement q : c.getElements()) {
+            ICategoryContent qc = q.getCategoryContent();
+            if (qc != null && (qc == this || qc.getIdentifier().equalsIgnoreCase(this.identifier))) return true;
+        }
         return false;
     }
 

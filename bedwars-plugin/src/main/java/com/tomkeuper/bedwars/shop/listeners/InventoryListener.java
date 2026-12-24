@@ -187,10 +187,11 @@ public class InventoryListener implements Listener {
             }
             if (!add) return;
             ICategoryContent cc = QuickBuyAdd.getQuickBuyAdds().get(e.getWhoClicked().getUniqueId());
+            QuickBuyAdd.quickBuyAdds.remove(e.getWhoClicked().getUniqueId());
             if (cc != null) {
                 cache.setElement(e.getSlot(), cc);
             }
-            e.getWhoClicked().closeInventory();
+            (a.getLinkedShop() != null ? a.getLinkedShop() : ShopManager.shop).open(p, cache, false);
         }
     }
 
