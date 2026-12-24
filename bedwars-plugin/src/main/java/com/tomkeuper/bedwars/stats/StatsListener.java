@@ -72,6 +72,7 @@ public class StatsListener implements Listener {
         Bukkit.getPluginManager().callEvent(ev); //call player stat change event for bed destroyer (bed destroy)
         if (!ev.isCancelled()) {
             stats.setBedsDestroyed(stats.getBedsDestroyed() + 1);
+            StatsHistory.record(event.getPlayer().getUniqueId(), PlayerStatChangeEvent.StatType.BEDS_DESTROYED);
         }
     }
 
@@ -93,36 +94,46 @@ public class StatsListener implements Listener {
             if (!ev2.isCancelled()) {
                 // Store final deaths
                 victimStats.setFinalDeaths(victimStats.getFinalDeaths() + 1);
+                StatsHistory.record(event.getVictim().getUniqueId(), PlayerStatChangeEvent.StatType.FINAL_DEATHS);
             }
 
             Bukkit.getPluginManager().callEvent(ev3); //call player stat change event for victim (losses)
             if (!ev3.isCancelled()) {
                 // Store losses
                 victimStats.setLosses(victimStats.getLosses() + 1);
+                StatsHistory.record(event.getVictim().getUniqueId(), PlayerStatChangeEvent.StatType.LOSSES);
             }
 
             Bukkit.getPluginManager().callEvent(ev4); //call player stat change event for victim (games played)
             if (!ev4.isCancelled()) {
                 // Store games played
                 victimStats.setGamesPlayed(victimStats.getGamesPlayed() + 1);
+                StatsHistory.record(event.getVictim().getUniqueId(), PlayerStatChangeEvent.StatType.GAMES_PLAYED);
             }
 
             Bukkit.getPluginManager().callEvent(ev1); //call player stat change event for killer
             if (!ev1.isCancelled()) {
                 // Store final kills
-                if (killerStats != null) killerStats.setFinalKills(killerStats.getFinalKills() + 1);
+                if (killerStats != null) {
+                    killerStats.setFinalKills(killerStats.getFinalKills() + 1);
+                    StatsHistory.record(event.getKiller().getUniqueId(), PlayerStatChangeEvent.StatType.FINAL_KILLS);
+                }
             }
         } else {
             Bukkit.getPluginManager().callEvent(ev5); //call player stat change event for victim (deaths)
             if (!ev5.isCancelled()) {
                 // Store deaths
                 victimStats.setDeaths(victimStats.getDeaths() + 1);
+                StatsHistory.record(event.getVictim().getUniqueId(), PlayerStatChangeEvent.StatType.DEATHS);
             }
 
             Bukkit.getPluginManager().callEvent(ev); //call player stat change event for killer (kills)
             if (!ev.isCancelled()) {
                 // Store kills
-                if (killerStats != null) killerStats.setKills(killerStats.getKills() + 1);
+                if (killerStats != null) {
+                    killerStats.setKills(killerStats.getKills() + 1);
+                    StatsHistory.record(event.getKiller().getUniqueId(), PlayerStatChangeEvent.StatType.KILLS);
+                }
             }
         }
     }
@@ -144,6 +155,7 @@ public class StatsListener implements Listener {
                 // store wins even if is in another game because he assisted this team
                 // the ones who abandoned are already removed from the winners list
                 stats.setWins(stats.getWins() + 1);
+                StatsHistory.record(uuid, PlayerStatChangeEvent.StatType.WINS);
             }
 
             // store games played
@@ -154,6 +166,7 @@ public class StatsListener implements Listener {
                 Bukkit.getPluginManager().callEvent(ev1); //call player stat change event for winners (games played)
                 if (!ev1.isCancelled()) {
                     stats.setGamesPlayed(stats.getGamesPlayed() + 1);
+                    StatsHistory.record(uuid, PlayerStatChangeEvent.StatType.GAMES_PLAYED);
                 }
             }
         }
@@ -208,10 +221,12 @@ public class StatsListener implements Listener {
                     Bukkit.getPluginManager().callEvent(ev2); //call player stat change event for player that left (final deaths)
                     if (!ev2.isCancelled()) {
                         playerStats.setFinalDeaths(playerStats.getFinalDeaths() + 1);
+                        StatsHistory.record(player.getUniqueId(), PlayerStatChangeEvent.StatType.FINAL_DEATHS);
                     }
                     Bukkit.getPluginManager().callEvent(ev3); //call player stat change event for player that left (losses)
                     if (!ev3.isCancelled()) {
                         playerStats.setLosses(playerStats.getLosses() + 1);
+                        StatsHistory.record(player.getUniqueId(), PlayerStatChangeEvent.StatType.LOSSES);
                     }
                 }
 
@@ -227,6 +242,7 @@ public class StatsListener implements Listener {
                     if (!ev4.isCancelled()) {
                         IPlayerStats damagerStats = BedWars.getStatsManager().get(damager.getUniqueId());
                         damagerStats.setFinalKills(damagerStats.getFinalKills() + 1);
+                        StatsHistory.record(damager.getUniqueId(), PlayerStatChangeEvent.StatType.FINAL_KILLS);
                         event.getArena().addPlayerKill(damager, true, player);
                     }
                 }
@@ -246,6 +262,7 @@ public class StatsListener implements Listener {
                     Bukkit.getPluginManager().callEvent(ev5); //call player stat change event for player that died
                     if (!ev5.isCancelled()) {
                         playerStats.setDeaths(playerStats.getDeaths() + 1);
+                        StatsHistory.record(player.getUniqueId(), PlayerStatChangeEvent.StatType.DEATHS);
                     }
                     event.getArena().addPlayerDeath(player);
 
@@ -255,6 +272,7 @@ public class StatsListener implements Listener {
                     if (!ev6.isCancelled()) {
                         IPlayerStats damagerStats = BedWars.getStatsManager().get(damager.getUniqueId());
                         damagerStats.setKills(damagerStats.getKills() + 1);
+                        StatsHistory.record(damager.getUniqueId(), PlayerStatChangeEvent.StatType.KILLS);
                     }
                 }
             }

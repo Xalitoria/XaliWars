@@ -573,6 +573,7 @@ public class BedWars extends JavaPlugin {
         );
         com.tomkeuper.bedwars.arena.team.TeamSelectorGUI.init();
         com.tomkeuper.bedwars.utils.PlayerHeadCache.init();
+        com.tomkeuper.bedwars.stats.StatsHistory.init();
 
         /* Initialize instances */
         shopCache = new ShopCache();
@@ -746,6 +747,7 @@ public class BedWars extends JavaPlugin {
 
     public void onDisable() {
         shuttingDown = true;
+        com.tomkeuper.bedwars.stats.StatsHistory.saveSync();
         addonManager.unloadAddons();
         if (!serverSoftwareSupport) return;
         if (getServerType() == ServerType.BUNGEE) {
