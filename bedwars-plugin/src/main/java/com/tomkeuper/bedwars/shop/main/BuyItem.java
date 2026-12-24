@@ -263,6 +263,12 @@ public class BuyItem implements IBuyItem {
                 i.setItemMeta(im);
             }
 
+            if (upgradeIdentifier != null && upgradeIdentifier.endsWith(".wood")) {
+                Material woodMat = com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager.getEquippedMaterial(player.getUniqueId());
+                if (woodMat != null) {
+                    i = new ItemStack(woodMat, i.getAmount());
+                }
+            }
             if (permanent) {
                 i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
             }

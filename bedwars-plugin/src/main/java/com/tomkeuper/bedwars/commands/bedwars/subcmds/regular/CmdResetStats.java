@@ -130,21 +130,28 @@ public class CmdResetStats extends SubCommand {
             stats.setLastPlay(now);
             StatsHistory.clearAll(uuid);
             PlayerLevel.getLevelByPlayer(uuid).reset();
+            if (BedWars.getEconomy().isEconomy()) {
+                double balance = BedWars.getEconomy().getMoney(p);
+                if (balance > 0) {
+                    BedWars.getEconomy().buyAction(p, balance);
+                }
+            }
 
             IPlayerStats toSave = stats;
             Bukkit.getScheduler().runTaskAsynchronously(BedWars.plugin, () -> BedWars.getRemoteDatabase().saveStats(toSave));
 
             BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, and XP progress (all time)!")
+                    ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, and coins (all time)!")
             );
             return true;
         }
 
         Map<PlayerStatChangeEvent.StatType, Integer> removed = StatsHistory.clearSince(uuid, hours);
         int xpRemoved = StatsHistory.clearXpSince(uuid, hours);
-        if (removed.isEmpty() && xpRemoved <= 0) {
+        int coinsRemoved = StatsHistory.clearCoinsSince(uuid, hours);
+        if (removed.isEmpty() && xpRemoved <= 0 && coinsRemoved <= 0) {
             BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&eNo stats or XP were recorded in the last " + label + " to clear.")
+                    ChatFormatting.parseLegacyMini("&eNo stats, XP, or coins were recorded in the last " + label + " to clear.")
             );
             return true;
         }
@@ -193,6 +200,14 @@ public class CmdResetStats extends SubCommand {
         if (xpRemoved > 0) {
             PlayerLevel.getLevelByPlayer(uuid).removeXp(xpRemoved);
             summary.add("XP: -" + xpRemoved);
+        }
+        if (coinsRemoved > 0 && BedWars.getEconomy().isEconomy()) {
+            double currentBalance = BedWars.getEconomy().getMoney(p);
+            double toTake = Math.min(currentBalance, coinsRemoved);
+            if (toTake > 0) {
+                BedWars.getEconomy().buyAction(p, toTake);
+            }
+            summary.add("Coins: -" + coinsRemoved);
         }
 
         if (stats.getFirstPlay() == null) stats.setFirstPlay(now);

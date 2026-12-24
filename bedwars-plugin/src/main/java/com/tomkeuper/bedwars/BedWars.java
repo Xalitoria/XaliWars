@@ -69,6 +69,7 @@ import com.tomkeuper.bedwars.hologram.HologramManager;
 import com.tomkeuper.bedwars.handlers.items.PreGameItem;
 import com.tomkeuper.bedwars.handlers.items.SpectatorItem;
 import com.tomkeuper.bedwars.handlers.main.CommandItemHandler;
+import com.tomkeuper.bedwars.handlers.main.CosmeticShopItemHandler;
 import com.tomkeuper.bedwars.handlers.main.LeaveItemHandler;
 import com.tomkeuper.bedwars.handlers.main.StatsItemHandler;
 import com.tomkeuper.bedwars.handlers.main.TeamSelectorItemHandler;
@@ -569,11 +570,14 @@ public class BedWars extends JavaPlugin {
                 new StatsItemHandler("stats", this, api),
                 new CommandItemHandler("command", this, api),
                 new LeaveItemHandler("leave", this, api),
-                new TeamSelectorItemHandler("team-selector", this, api)
+                new TeamSelectorItemHandler("team-selector", this, api),
+                new CosmeticShopItemHandler("cosmetic-shop", this, api)
         );
         com.tomkeuper.bedwars.arena.team.TeamSelectorGUI.init();
         com.tomkeuper.bedwars.utils.PlayerHeadCache.init();
         com.tomkeuper.bedwars.stats.StatsHistory.init();
+        com.tomkeuper.bedwars.combat.OldCombatManager.init();
+        com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager.init();
 
         /* Initialize instances */
         shopCache = new ShopCache();
@@ -748,6 +752,8 @@ public class BedWars extends JavaPlugin {
     public void onDisable() {
         shuttingDown = true;
         com.tomkeuper.bedwars.stats.StatsHistory.saveSync();
+        com.tomkeuper.bedwars.combat.OldCombatManager.getInstance().shutdown();
+        com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager.saveSync();
         addonManager.unloadAddons();
         if (!serverSoftwareSupport) return;
         if (getServerType() == ServerType.BUNGEE) {

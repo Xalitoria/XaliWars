@@ -177,6 +177,36 @@ public class MainConfig extends ConfigManager {
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_PERFORMANCE_HOLOGRAM_UPDATE_RATE, 5);
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_PERFORMANCE_SPOIL_TNT_PLAYERS, true);
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_PERFORMANCE_GENERATOR_SPLIT, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_ENABLED, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_ONLY_IN_ARENA, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_ATTACK_COOLDOWN_ENABLED, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_ATTACK_COOLDOWN_SPEED, 24.0);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_SWORD_SWEEP, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_CRITICAL_HITS, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_FISHING_KNOCKBACK, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_FISHING_DAMAGE, 0.01);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_HORIZONTAL, 0.4);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL, 0.4);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL_LIMIT, 0.4);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_HORIZONTAL, 0.5);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_VERTICAL, 0.1);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_FRICTION, 2.0);
+        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_REDUCTION, 50.0);
+        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 40);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_INTERVAL_MS, 4000);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_AMOUNT, 1.0);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_EXHAUSTION, 3.0);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, false);
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_PERFORMANCE_PAPER_FEATURES, true);
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_ENABLE_FOOTSTEPS_ON_INVISIBILITY, true);
 
@@ -189,8 +219,17 @@ public class MainConfig extends ConfigManager {
 
         /* Multi-Arena Lobby Command Items */
         saveLobbyCommandItem("stats", null, false, BedWars.getForCurrentVersion("SKULL_ITEM", "SKULL_ITEM", "PLAYER_HEAD"), 3, 0);
+        saveLobbyCommandItem("cosmetic-shop", null, false, "NETHER_STAR", 0, 2);
         saveLobbyCommandItem("arena-selector", "bw gui", true, "CHEST", 5, 4);
         saveLobbyCommandItem("leave", null, false, BedWars.getForCurrentVersion("BED", "BED", "RED_BED"), 0, 8);
+        if (!isFirstTime() && yml.contains(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_PATH)
+                && !yml.contains(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_PATH + ".cosmetic-shop")) {
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_MATERIAL.replace("%path%", "cosmetic-shop"), "NETHER_STAR");
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_DATA.replace("%path%", "cosmetic-shop"), 0);
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_ENCHANTED.replace("%path%", "cosmetic-shop"), false);
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_LOBBY_ITEMS_SLOT.replace("%path%", "cosmetic-shop"), 2);
+            save();
+        }
 
         /* Pre Game Command Items */
         savePreGameCommandItem("stats", null, false, BedWars.getForCurrentVersion("SKULL_ITEM", "SKULL_ITEM", "PLAYER_HEAD"), 3, 0);

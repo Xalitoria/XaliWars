@@ -56,6 +56,9 @@ public class Reload extends SubCommand {
             l.reload();
             s.sendMessage("§6 ▪ §7"+l.getLangName()+" reloaded!");
         }
+        com.tomkeuper.bedwars.BedWars.config.reload();
+        com.tomkeuper.bedwars.combat.OldCombatManager.getInstance().reload();
+        s.sendMessage("§6 ▪ §7OldCombatMechanics config reloaded!");
         return true;
     }
 

@@ -184,8 +184,8 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     0, 16, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", 24, "tier1",
-                    BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_WOOD"), 0, 16, false, 4, "gold", false, false);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", "tier1", "wood", BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_WOOD"),
+                    BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_PLANKS"), 0, 16, false, 4, "gold", false, false);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", "tier1", "wood", BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_PLANKS"),
                     0, 16, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "obsidian", 25, "tier1",
@@ -410,6 +410,18 @@ public class ShopManager extends ConfigManager implements IShopManager {
 
         // Add new default items and upgrades for both fresh and existing shops
         if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS)) {
+            if (!isFirstTime()) {
+                String woodDisplayMat = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wood."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_ITEM_MATERIAL;
+                String woodBuyMat = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wood."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1." + ConfigPath.SHOP_CONTENT_BUY_ITEMS_PATH + ".wood.material";
+                if ("OAK_WOOD".equalsIgnoreCase(getYml().getString(woodDisplayMat))) {
+                    getYml().set(woodDisplayMat, "OAK_PLANKS");
+                }
+                if ("OAK_WOOD".equalsIgnoreCase(getYml().getString(woodBuyMat))) {
+                    getYml().set(woodBuyMat, "OAK_PLANKS");
+                }
+            }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", 28, "tier1",
                         "POINTED_DRIPSTONE", 0, 4, false, 24, "iron", false, false);

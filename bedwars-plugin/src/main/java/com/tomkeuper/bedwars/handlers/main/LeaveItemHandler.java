@@ -20,6 +20,8 @@
 
 package com.tomkeuper.bedwars.handlers.main;
 
+import com.google.common.io.ByteArrayDataOutput;
+import com.google.common.io.ByteStreams;
 import com.tomkeuper.bedwars.BedWars;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
@@ -57,7 +59,18 @@ public class LeaveItemHandler extends PermanentItemHandler {
         IArena a = Arena.getArenaByPlayer(player);
         if (player.getWorld().getName().equalsIgnoreCase(BedWars.getLobbyWorld())) {
             update(player.getUniqueId());
-            Misc.moveToLobbyOrKick(player, a, a != null && a.isSpectator(player.getUniqueId()));
+            if (BedWars.nms.isBukkitCommandRegistered("hub")) {
+                player.performCommand("hub");
+            } else {
+                String hubServer = config.getYml().getString(ConfigPath.GENERAL_CONFIGURATION_BUNGEE_OPTION_LOBBY_SERVER);
+                if (hubServer == null || hubServer.isEmpty()) {
+                    hubServer = "hub";
+                }
+                ByteArrayDataOutput out = ByteStreams.newDataOutput();
+                out.writeUTF("Connect");
+                out.writeUTF(hubServer);
+                player.sendPluginMessage(BedWars.plugin, "BungeeCord", out.toByteArray());
+            }
         } else {
             if (a == null) {
                 update(player.getUniqueId());

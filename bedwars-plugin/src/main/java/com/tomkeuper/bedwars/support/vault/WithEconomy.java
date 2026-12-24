@@ -44,7 +44,8 @@ public class WithEconomy implements IEconomy {
 
     @Override
     public void buyAction(Player p, double cost) {
-        economy.bankWithdraw(p.getName(), cost);
+        if (economy == null || p == null || cost <= 0) return;
+        economy.withdrawPlayer(p, cost);
     }
 
     public static void setEconomy(net.milkbowl.vault.economy.Economy economy) {

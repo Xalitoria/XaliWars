@@ -695,6 +695,60 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void setAttackSpeed(Player player, double attackSpeed) {
+        if (player == null) return;
+        org.bukkit.attribute.AttributeInstance attr = player.getAttribute(org.bukkit.attribute.Attribute.ATTACK_SPEED);
+        if (attr != null) {
+            attr.setBaseValue(attackSpeed);
+        }
+    }
+
+    @Override
+    public void setPlayerCollidable(Player player, boolean collidable) {
+        if (player == null) return;
+        player.setCollidable(collidable);
+    }
+
+    @Override
+    public void clearEnderPearlCooldown(Player player) {
+        if (player == null) return;
+        player.setCooldown(Material.ENDER_PEARL, 0);
+    }
+
+    @Override
+    @Nullable
+    public org.bukkit.inventory.ItemStack getOffHandItem(Player player) {
+        if (player == null) return null;
+        return player.getInventory().getItemInOffHand();
+    }
+
+    @Override
+    public void setOffHandItem(Player player, @Nullable org.bukkit.inventory.ItemStack item) {
+        if (player == null) return;
+        player.getInventory().setItemInOffHand(item);
+    }
+
+    @Override
+    public void registerOldCombatModernListeners(java.util.function.Predicate<Player> disableOffhandCheck,
+                                                 java.util.function.Predicate<Player> disableElytraCheck) {
+        getPlugin().getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+            public void onSwapHand(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
+                if (disableOffhandCheck != null && disableOffhandCheck.test(e.getPlayer())) {
+                    e.setCancelled(true);
+                }
+            }
+
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+            public void onToggleGlide(org.bukkit.event.entity.EntityToggleGlideEvent e) {
+                if (e.isGliding() && e.getEntity() instanceof Player p && disableElytraCheck != null && disableElytraCheck.test(p)) {
+                    e.setCancelled(true);
+                }
+            }
+        }, getPlugin());
+    }
+
+    @Override
     public void sendPlayerSpawnPackets(Player respawned, IArena arena) {
         if (respawned == null) return;
         if (arena == null) return;

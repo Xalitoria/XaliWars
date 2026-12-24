@@ -306,6 +306,39 @@ public class ConfigPath {
     public static final String GENERAL_CONFIGURATION_PERFORMANCE_SPOIL_TNT_PLAYERS = GENERAL_CONFIGURATION_PERFORMANCE_PATH + ".spoil-tnt-players";
     public static final String GENERAL_CONFIGURATION_PERFORMANCE_GENERATOR_SPLIT = GENERAL_CONFIGURATION_PERFORMANCE_PATH + ".split-island-generator";
 
+    public static final String OLD_COMBAT_PREFIX = "old-combat-mechanics.";
+    public static final String OLD_COMBAT_ENABLED = OLD_COMBAT_PREFIX + "enable";
+    public static final String OLD_COMBAT_ONLY_IN_ARENA = OLD_COMBAT_PREFIX + "only-in-arena";
+    public static final String OLD_COMBAT_MODULES_PREFIX = OLD_COMBAT_PREFIX + "modules.";
+    public static final String OLD_COMBAT_ATTACK_COOLDOWN_ENABLED = OLD_COMBAT_MODULES_PREFIX + "disable-attack-cooldown.enable";
+    public static final String OLD_COMBAT_ATTACK_COOLDOWN_SPEED = OLD_COMBAT_MODULES_PREFIX + "disable-attack-cooldown.attack-speed";
+    public static final String OLD_COMBAT_DISABLE_SWORD_SWEEP = OLD_COMBAT_MODULES_PREFIX + "disable-sword-sweep.enable";
+    public static final String OLD_COMBAT_OLD_CRITICAL_HITS = OLD_COMBAT_MODULES_PREFIX + "old-critical-hits.enable";
+    public static final String OLD_COMBAT_OLD_FISHING_KNOCKBACK = OLD_COMBAT_MODULES_PREFIX + "old-fishing-knockback.enable";
+    public static final String OLD_COMBAT_OLD_FISHING_DAMAGE = OLD_COMBAT_MODULES_PREFIX + "old-fishing-knockback.damage";
+    public static final String OLD_COMBAT_OLD_TOOL_DAMAGE = OLD_COMBAT_MODULES_PREFIX + "old-tool-damage.enable";
+    public static final String OLD_COMBAT_OLD_SHARPNESS = OLD_COMBAT_MODULES_PREFIX + "old-sharpness.enable";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_ENABLED = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.enable";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_HORIZONTAL = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.horizontal";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_VERTICAL = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.vertical";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_VERTICAL_LIMIT = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.vertical-limit";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_EXTRA_HORIZONTAL = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.extra-horizontal";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_EXTRA_VERTICAL = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.extra-vertical";
+    public static final String OLD_COMBAT_OLD_KNOCKBACK_FRICTION = OLD_COMBAT_MODULES_PREFIX + "old-player-knockback.friction";
+    public static final String OLD_COMBAT_SWORD_BLOCKING_ENABLED = OLD_COMBAT_MODULES_PREFIX + "sword-blocking.enable";
+    public static final String OLD_COMBAT_SWORD_BLOCKING_REDUCTION = OLD_COMBAT_MODULES_PREFIX + "sword-blocking.damage-reduction-percentage";
+    public static final String OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS = OLD_COMBAT_MODULES_PREFIX + "sword-blocking.restore-delay-ticks";
+    public static final String OLD_COMBAT_OLD_GOLDEN_APPLES = OLD_COMBAT_MODULES_PREFIX + "old-golden-apples.enable";
+    public static final String OLD_COMBAT_OLD_REGEN_ENABLED = OLD_COMBAT_MODULES_PREFIX + "old-player-regen.enable";
+    public static final String OLD_COMBAT_OLD_REGEN_INTERVAL_MS = OLD_COMBAT_MODULES_PREFIX + "old-player-regen.interval-ms";
+    public static final String OLD_COMBAT_OLD_REGEN_AMOUNT = OLD_COMBAT_MODULES_PREFIX + "old-player-regen.amount";
+    public static final String OLD_COMBAT_OLD_REGEN_EXHAUSTION = OLD_COMBAT_MODULES_PREFIX + "old-player-regen.exhaustion";
+    public static final String OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN = OLD_COMBAT_MODULES_PREFIX + "disable-enderpearl-cooldown.enable";
+    public static final String OLD_COMBAT_DISABLE_OFFHAND = OLD_COMBAT_MODULES_PREFIX + "disable-offhand.enable";
+    public static final String OLD_COMBAT_DISABLE_COLLISIONS = OLD_COMBAT_MODULES_PREFIX + "disable-player-collisions.enable";
+    public static final String OLD_COMBAT_DISABLE_ELYTRA = OLD_COMBAT_MODULES_PREFIX + "disable-elytra.enable";
+    public static final String OLD_COMBAT_DISABLE_SHIELD_CRAFTING = OLD_COMBAT_MODULES_PREFIX + "disable-shield-crafting.enable";
+
     public static final String GENERAL_CONFIGURATION_PERFORMANCE_PAPER_FEATURES = GENERAL_CONFIGURATION_PERFORMANCE_PATH + ".paper-features";
 
     private static final String GENERAL_CONFIGURATION_HEAL_POOL = GENERAL_CONFIGURATION_PERFORMANCE_PATH+".heal-pool";

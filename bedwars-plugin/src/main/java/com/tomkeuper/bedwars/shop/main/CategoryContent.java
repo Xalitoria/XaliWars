@@ -308,6 +308,12 @@ public class CategoryContent implements ICategoryContent {
         }
 
         ItemStack i = ct.getItemStack();
+        if (identifier != null && identifier.endsWith(".wood")) {
+            Material woodMat = com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager.getEquippedMaterial(player.getUniqueId());
+            if (woodMat != null) {
+                i = new ItemStack(woodMat, i.getAmount());
+            }
+        }
         ItemMeta im = i.getItemMeta();
 
         if (im != null) {

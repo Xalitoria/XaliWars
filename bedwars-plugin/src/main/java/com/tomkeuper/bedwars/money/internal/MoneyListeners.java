@@ -31,6 +31,7 @@ import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.configuration.MoneyConfig;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
+import com.tomkeuper.bedwars.stats.StatsHistory;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -54,6 +55,7 @@ public class MoneyListeners implements Listener {
                 Bukkit.getPluginManager().callEvent(event);
                 if (event.isCancelled()) return;
                 BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
                 BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_WIN).replace("%bw_money%", String.valueOf(event.getAmount()))));
             }
             ITeam bwt = e.getArena().getExTeam(player.getUniqueId());
@@ -66,6 +68,7 @@ public class MoneyListeners implements Listener {
                         Bukkit.getPluginManager().callEvent(event);
                         if (event.isCancelled()) return;
                         BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
                         BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_PER_TEAMMATE).replace("%bw_money%", String.valueOf(event.getAmount()))));
                     }
                 }
@@ -84,6 +87,7 @@ public class MoneyListeners implements Listener {
                         Bukkit.getPluginManager().callEvent(event);
                         if (event.isCancelled()) return;
                         BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
                         BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_PER_TEAMMATE).replace("%bw_money%", String.valueOf(event.getAmount()))));
                     }
                 }
@@ -104,6 +108,7 @@ public class MoneyListeners implements Listener {
             Bukkit.getPluginManager().callEvent(event);
             if (event.isCancelled()) return;
             BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
             BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_BED_DESTROYED).replace("%bw_money%", String.valueOf(event.getAmount()))));
         }
     }
@@ -124,6 +129,7 @@ public class MoneyListeners implements Listener {
                 Bukkit.getPluginManager().callEvent(event);
                 if (event.isCancelled()) return;
                 BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
                 BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_FINAL_KILL).replace("%bw_money%", String.valueOf(event.getAmount()))));
             }
         } else {
@@ -132,6 +138,7 @@ public class MoneyListeners implements Listener {
                 Bukkit.getPluginManager().callEvent(event);
                 if (event.isCancelled()) return;
                 BedWars.getEconomy().giveMoney(player, event.getAmount());
+                StatsHistory.recordCoins(player.getUniqueId(), event.getAmount());
                 BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(Language.getMsg(player, Messages.MONEY_REWARD_REGULAR_KILL).replace("%bw_money%", String.valueOf(event.getAmount()))));
             }
         }

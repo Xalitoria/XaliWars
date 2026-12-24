@@ -43,6 +43,7 @@ public final class StatsHistory {
     private static final long MAX_RETENTION_MS = TimeUnit.HOURS.toMillis(24);
     private static final Map<UUID, List<StatEntry>> history = new ConcurrentHashMap<>();
     private static final Map<UUID, List<XpEntry>> xpHistory = new ConcurrentHashMap<>();
+    private static final Map<UUID, List<XpEntry>> coinsHistory = new ConcurrentHashMap<>();
     private static final AtomicBoolean saveScheduled = new AtomicBoolean(false);
     private static final Object FILE_LOCK = new Object();
     private static File historyFile;
@@ -109,6 +110,45 @@ public final class StatsHistory {
         return totalRemoved;
     }
 
+    public static void recordCoins(@NotNull UUID uuid, int amount) {
+        if (amount <= 0) return;
+        long now = System.currentTimeMillis();
+        List<XpEntry> entries = coinsHistory.computeIfAbsent(uuid, k -> Collections.synchronizedList(new ArrayList<>()));
+        synchronized (entries) {
+            pruneOldXp(entries, now);
+            entries.add(new XpEntry(now, amount));
+        }
+        scheduleSave();
+    }
+
+    public static int clearCoinsSince(@NotNull UUID uuid, long hours) {
+        long now = System.currentTimeMillis();
+        long cutoff = now - TimeUnit.HOURS.toMillis(hours);
+        List<XpEntry> entries = coinsHistory.get(uuid);
+        if (entries == null) return 0;
+
+        int totalRemoved = 0;
+        synchronized (entries) {
+            pruneOldXp(entries, now);
+            Iterator<XpEntry> it = entries.iterator();
+            while (it.hasNext()) {
+                XpEntry entry = it.next();
+                if (entry.timestamp >= cutoff) {
+                    totalRemoved += entry.amount;
+                    it.remove();
+                }
+            }
+            if (entries.isEmpty()) {
+                coinsHistory.remove(uuid);
+            }
+        }
+
+        if (totalRemoved > 0) {
+            saveAsync();
+        }
+        return totalRemoved;
+    }
+
     @NotNull
     public static Map<PlayerStatChangeEvent.StatType, Integer> clearSince(@NotNull UUID uuid, long hours) {
         long now = System.currentTimeMillis();
@@ -144,7 +184,8 @@ public final class StatsHistory {
     public static void clearAll(@NotNull UUID uuid) {
         boolean removedStats = history.remove(uuid) != null;
         boolean removedXp = xpHistory.remove(uuid) != null;
-        if (removedStats || removedXp) {
+        boolean removedCoins = coinsHistory.remove(uuid) != null;
+        if (removedStats || removedXp || removedCoins) {
             saveAsync();
         }
     }
@@ -170,6 +211,7 @@ public final class StatsHistory {
                 List<String> raw = yml.getStringList(key);
                 List<StatEntry> loaded = Collections.synchronizedList(new ArrayList<>());
                 List<XpEntry> loadedXp = Collections.synchronizedList(new ArrayList<>());
+                List<XpEntry> loadedCoins = Collections.synchronizedList(new ArrayList<>());
                 for (String item : raw) {
                     String[] parts = item.split(":");
                     if (parts.length < 2) continue;
@@ -178,6 +220,9 @@ public final class StatsHistory {
                     if ("XP".equals(parts[1]) && parts.length >= 3) {
                         int amt = Integer.parseInt(parts[2]);
                         if (amt > 0) loadedXp.add(new XpEntry(ts, amt));
+                    } else if ("COINS".equals(parts[1]) && parts.length >= 3) {
+                        int amt = Integer.parseInt(parts[2]);
+                        if (amt > 0) loadedCoins.add(new XpEntry(ts, amt));
                     } else {
                         PlayerStatChangeEvent.StatType type = PlayerStatChangeEvent.StatType.valueOf(parts[1]);
                         loaded.add(new StatEntry(ts, type));
@@ -188,6 +233,9 @@ public final class StatsHistory {
                 }
                 if (!loadedXp.isEmpty()) {
                     xpHistory.put(uuid, loadedXp);
+                }
+                if (!loadedCoins.isEmpty()) {
+                    coinsHistory.put(uuid, loadedCoins);
                 }
             } catch (IllegalArgumentException ignored) {
             }
@@ -221,6 +269,7 @@ public final class StatsHistory {
 
         Set<UUID> allUuids = new HashSet<>(history.keySet());
         allUuids.addAll(xpHistory.keySet());
+        allUuids.addAll(coinsHistory.keySet());
 
         for (UUID uuid : allUuids) {
             List<String> serialized = new ArrayList<>();
@@ -239,6 +288,15 @@ public final class StatsHistory {
                     xpList.removeIf(e -> e.timestamp < oldestAllowed);
                     for (XpEntry xe : xpList) {
                         serialized.add(xe.timestamp + ":XP:" + xe.amount);
+                    }
+                }
+            }
+            List<XpEntry> coinsList = coinsHistory.get(uuid);
+            if (coinsList != null) {
+                synchronized (coinsList) {
+                    coinsList.removeIf(e -> e.timestamp < oldestAllowed);
+                    for (XpEntry ce : coinsList) {
+                        serialized.add(ce.timestamp + ":COINS:" + ce.amount);
                     }
                 }
             }

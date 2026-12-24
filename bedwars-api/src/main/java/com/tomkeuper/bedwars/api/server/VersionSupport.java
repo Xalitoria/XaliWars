@@ -539,6 +539,45 @@ public abstract class VersionSupport {
     }
 
     /**
+     * Set a player's base attack speed attribute (1.9+); no-op on 1.8.
+     */
+    public void setAttackSpeed(Player player, double attackSpeed) {
+    }
+
+    /**
+     * Set whether a player has entity collision enabled (1.9+); no-op on 1.8.
+     */
+    public void setPlayerCollidable(Player player, boolean collidable) {
+    }
+
+    /**
+     * Clear the ender pearl throw cooldown (1.9+); no-op on 1.8.
+     */
+    public void clearEnderPearlCooldown(Player player) {
+    }
+
+    /**
+     * Get the player's offhand item (1.9+); returns null on 1.8.
+     */
+    @Nullable
+    public ItemStack getOffHandItem(Player player) {
+        return null;
+    }
+
+    /**
+     * Set the player's offhand item (1.9+); no-op on 1.8.
+     */
+    public void setOffHandItem(Player player, @Nullable ItemStack item) {
+    }
+
+    /**
+     * Register 1.9+ listeners for OldCombatMechanics (hand swap and elytra glide).
+     */
+    public void registerOldCombatModernListeners(java.util.function.Predicate<Player> disableOffhandCheck,
+                                                 java.util.function.Predicate<Player> disableElytraCheck) {
+    }
+
+    /**
      * This will send the player spawn packet after a player re-spawn.
      * <p>
      * Show the target player to players and spectators in the arena.
