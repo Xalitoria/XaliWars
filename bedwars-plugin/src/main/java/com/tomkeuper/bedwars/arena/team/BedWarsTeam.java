@@ -48,10 +48,12 @@ import com.tomkeuper.bedwars.support.paper.PaperSupport;
 import lombok.Getter;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -126,7 +128,7 @@ public class BedWarsTeam implements ITeam {
 
     // Amount of dragons for Sudden Death phase
     @Getter
-    private int dragonAmount = 1;
+    private int dragonAmount = 2;
 
     // Player cache, used for losers stats and rejoin
     private List<EnderDragon> dragonEntities = new ArrayList<>();
@@ -140,6 +142,7 @@ public class BedWarsTeam implements ITeam {
     public static HashMap<UUID, Long> reSpawnInvulnerability = new HashMap<>();
 
     private TeamChests teamChests;
+    private Inventory teamChestInventory;
 
     public BedWarsTeam(String name, TeamColor color, Location spawn, Location bed, Location shop, Location teamUpgrades, Arena arena) {
         if (arena == null) return;
@@ -891,6 +894,10 @@ public class BedWarsTeam implements ITeam {
         dragonEntities = null;
         bedDestroyer = null;
         teamChests = null;
+        if (teamChestInventory != null) {
+            teamChestInventory.clear();
+            teamChestInventory = null;
+        }
     }
 
     @Override
@@ -917,6 +924,26 @@ public class BedWarsTeam implements ITeam {
         if (spawn == null || spawn.getWorld() == null || arena == null) return TeamChests.NONE;
         teamChests = locateTeamChests();
         return teamChests;
+    }
+
+    /**
+     * Get the shared team chest inventory synced between the base team chest and Portable Team Chest items.
+     */
+    public @NotNull Inventory getTeamChestInventory() {
+        if (teamChestInventory == null) {
+            int size = 27;
+            for (Block b : getTeamChests().getChests()) {
+                if (b.getType() == Material.CHEST && b.getState() instanceof Chest) {
+                    int chestSize = ((Chest) b.getState()).getInventory().getSize();
+                    if (chestSize >= 54) {
+                        size = 54;
+                        break;
+                    }
+                }
+            }
+            teamChestInventory = Bukkit.createInventory(null, size, "Team Chest");
+        }
+        return teamChestInventory;
     }
 
     private TeamChests locateTeamChests() {

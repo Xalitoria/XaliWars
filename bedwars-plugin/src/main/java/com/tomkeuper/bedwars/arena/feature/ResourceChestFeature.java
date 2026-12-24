@@ -33,6 +33,7 @@ import com.tomkeuper.bedwars.api.events.player.PlayerReJoinEvent;
 import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.arena.Arena;
+import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -106,9 +107,33 @@ public class ResourceChestFeature implements Listener {
         }
 
         // determine which inventory to deposit into
-        Inventory inventory = isChest
-                ? ((Chest) block.getState()).getBlockInventory()
-                : player.getEnderChest();
+        Inventory inventory;
+        if (isChest) {
+            ITeam owner = null;
+            for (ITeam t : arena.getTeams()) {
+                if (t.getTeamChests().getChests().contains(block)) {
+                    owner = t;
+                    break;
+                }
+            }
+            if (owner == null) {
+                int isRad = arena.getConfig().getInt(ConfigPath.ARENA_ISLAND_RADIUS);
+                for (ITeam t : arena.getTeams()) {
+                    if (t.getSpawn().distance(block.getLocation()) <= isRad) {
+                        owner = t;
+                        break;
+                    }
+                }
+            }
+            if (owner != null && !owner.isMember(player) && !(owner.getMembers().isEmpty() && owner.isBedDestroyed())) {
+                return;
+            }
+            inventory = (owner instanceof BedWarsTeam)
+                    ? ((BedWarsTeam) owner).getTeamChestInventory()
+                    : ((Chest) block.getState()).getBlockInventory();
+        } else {
+            inventory = player.getEnderChest();
+        }
 
         PlayerItemDepositEvent event = new PlayerItemDepositEvent(player, arena, hand, inventory, block.getType());
         Bukkit.getPluginManager().callEvent(event);

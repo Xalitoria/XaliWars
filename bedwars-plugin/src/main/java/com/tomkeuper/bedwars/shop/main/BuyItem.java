@@ -266,6 +266,11 @@ public class BuyItem implements IBuyItem {
             if (permanent) {
                 i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
             }
+            if (upgradeIdentifier != null && upgradeIdentifier.endsWith(".portable-team-chest")) {
+                i = BedWars.nms.setTag(i, "PORTABLE_TEAM_CHEST", "true");
+            } else if (upgradeIdentifier != null && upgradeIdentifier.endsWith(".empty-bucket")) {
+                i = BedWars.nms.setTag(i, "REUSABLE_BUCKET", "true");
+            }
         }
 
         // Extra debug info before adding to inventory

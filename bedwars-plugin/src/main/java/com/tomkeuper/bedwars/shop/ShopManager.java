@@ -101,7 +101,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
             //quick buy defaults
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element1.path", "blocks-category.category-content.wool");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element1.slot", 19);
-            getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element2.path", "melee-category.category-content.stone-sword");
+            getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element2.path", "melee-category.category-content.sword");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element2.slot", 20);
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element3.path", "armor-category.category-content.chainmail");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element3.slot", 21);
@@ -114,7 +114,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
 
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element7.path", "blocks-category.category-content.wood");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element7.slot", 28);
-            getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element8.path", "melee-category.category-content.iron-sword");
+            getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element8.path", "melee-category.category-content.stick");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element8.slot", 29);
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element9.path", "armor-category.category-content.iron-armor");
             getYml().addDefault(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element9.slot", 30);
@@ -173,25 +173,37 @@ public class ShopManager extends ConfigManager implements IShopManager {
             //MELEE CATEGORY
             addDefaultShopCategory(ConfigPath.SHOP_PATH_CATEGORY_MELEE, 2, BedWars.getForCurrentVersion("GOLD_SWORD", "GOLD_SWORD", "GOLDEN_SWORD"), 0, 1, false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stone-sword", 19, "tier1",
-                    BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"), 0, 1, false, 10, "iron", false, false, true);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stone-sword", "tier1", "sword", BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"),
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier1",
+                    BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"), 0, 1, false, 10, "iron", true, true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier1", "stone-sword", BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"),
                     0, 1, "", "", "", false);
-
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "iron-sword", 20, "tier1",
-                    BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"), 0, 1, false, 7, "gold", false, false, true);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "iron-sword", "tier1", "sword", BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"),
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier2",
+                    BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"), 0, 1, false, 7, "gold", true, true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier2", "iron-sword", BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"),
                     0, 1, "", "", "", false);
-
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "diamond-sword", 21, "tier1",
-                    BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"), 0, 1, false, 4, "emerald", false, false, true);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "diamond-sword", "tier1", "sword", BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"),
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier3",
+                    BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"), 0, 1, false, 3, "emerald", true, true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier3", "diamond-sword", BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"),
                     0, 1, "", "", "", false);
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier4",
+                    "NETHERITE_SWORD", 0, 1, false, 6, "emerald", true, true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier4", "netherite-sword",
+                    "NETHERITE_SWORD", 0, 1, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick", 22, "tier1",
-                    BedWars.getForCurrentVersion("STICK", "STICK", "STICK"), 0, 1, true, 10, "gold", false, false, true);
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick", 20, "tier1",
+                    BedWars.getForCurrentVersion("STICK", "STICK", "STICK"), 0, 1, true, 5, "gold", false, false, true);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick", "tier1", "stick", BedWars.getForCurrentVersion("STICK", "STICK", "STICK"),
                     0, 1, "KNOCKBACK 1", "", "", false);
+
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick2", 21, "tier1",
+                    BedWars.getForCurrentVersion("STICK", "STICK", "STICK"), 0, 1, true, 12, "gold", false, false, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick2", "tier1", "stick", BedWars.getForCurrentVersion("STICK", "STICK", "STICK"),
+                    0, 1, "KNOCKBACK 2", "", "", false);
+
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", 22, "tier1",
+                    "MACE", 0, 1, false, 8, "emerald", false, false, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "tier1", "mace",
+                    "MACE", 0, 1, "", "", "", false);
 
             //ARMOR CATEGORY
             addDefaultShopCategory(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, 3, BedWars.getForCurrentVersion("CHAINMAIL_BOOTS", "CHAINMAIL_BOOTS", "CHAINMAIL_BOOTS"), 0, 1, false);
@@ -242,6 +254,10 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     BedWars.getForCurrentVersion("DIAMOND_PICKAXE", "DIAMOND_PICKAXE", "DIAMOND_PICKAXE"), 0, 1, true, 6, "gold", true, true);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "pickaxe", "tier4", "diamond-pickaxe", BedWars.getForCurrentVersion("DIAMOND_PICKAXE", "DIAMOND_PICKAXE", "DIAMOND_PICKAXE"),
                     0, 1, "DIG_SPEED 3", "", "", false);
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "pickaxe", 20, "tier5",
+                    "NETHERITE_PICKAXE", 0, 1, true, 9, "gold", true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "pickaxe", "tier5", "netherite-pickaxe",
+                    "NETHERITE_PICKAXE", 0, 1, "DIG_SPEED 1", "", "", false);
 
             //axe
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", 21, "tier1",
@@ -260,6 +276,15 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     BedWars.getForCurrentVersion("DIAMOND_AXE", "DIAMOND_AXE", "DIAMOND_AXE"), 0, 1, true, 6, "gold", true, true);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", "tier4", "diamond-axe", BedWars.getForCurrentVersion("DIAMOND_AXE", "DIAMOND_AXE", "DIAMOND_AXE"),
                     0, 1, "DIG_SPEED 3", "", "", false);
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", 21, "tier5",
+                    "NETHERITE_AXE", 0, 1, true, 9, "gold", true, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", "tier5", "netherite-axe",
+                    "NETHERITE_AXE", 0, 1, "DIG_SPEED 1", "", "", false);
+
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "efficiency-shears", 22, "tier1",
+                    BedWars.getForCurrentVersion("SHEARS", "SHEARS", "SHEARS"), 0, 1, true, 40, "iron", false, false, true);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "efficiency-shears", "tier1", "shears", BedWars.getForCurrentVersion("SHEARS", "SHEARS", "SHEARS"),
+                    0, 1, "DIG_SPEED 2", "", "", false);
 
             //RANGED CATEGORY
             addDefaultShopCategory(ConfigPath.SHOP_PATH_CATEGORY_RANGED, 5, BedWars.getForCurrentVersion("BOW", "BOW", "BOW"), 0, 1, false);
@@ -306,7 +331,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
             addDefaultShopCategory(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, 7, BedWars.getForCurrentVersion("TNT", "TNT", "TNT"), 0, 1, false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "golden-apple", 19, "tier1",
-                    BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"), 0, 1, false, 3, "gold", false, false);
+                    BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"), 0, 1, false, 2, "emerald", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "golden-apple", "tier1", "apple", BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"),
                     0, 1, "", "", "", false);
 
@@ -366,27 +391,81 @@ public class ShopManager extends ConfigManager implements IShopManager {
         if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS)) {
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", 28, "tier1",
-                        "POINTED_DRIPSTONE", 0, 4, false, 16, "iron", false, false);
+                        "POINTED_DRIPSTONE", 0, 4, false, 24, "iron", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", "tier1", "pointed-dripstone",
                         "POINTED_DRIPSTONE", 0, 4, "", "", "", false);
+            } else {
+                String dripstoneCostPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String dripstoneCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(dripstoneCostPath) == 16 && "iron".equalsIgnoreCase(getYml().getString(dripstoneCurrencyPath))) {
+                    getYml().set(dripstoneCostPath, 24);
+                }
             }
-            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".oak-button")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", 29, "tier1",
-                        "OAK_BUTTON", 0, 8, false, 16, "iron", false, false);
-                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", "tier1", "oak-button",
-                        "OAK_BUTTON", 0, 8, "", "", "", false);
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".oak-button")) {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".oak-button", null);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".packed-ice")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", 29, "tier1",
+                        "PACKED_ICE", 0, 8, false, 8, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "tier1", "packed-ice",
+                        "PACKED_ICE", 0, 8, "", "", "", false);
             }
         }
 
         if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE)) {
-            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-sword")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", 23, "tier1",
-                        "NETHERITE_SWORD", 0, 1, false, 6, "emerald", false, false, true);
-                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "tier1", "sword",
-                        "NETHERITE_SWORD", 0, 1, "", "", "", false);
+            if (!isFirstTime()) {
+                if ("melee-category.category-content.stone-sword".equals(getYml().getString(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element2.path"))) {
+                    getYml().set(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element2.path", "melee-category.category-content.sword");
+                }
+                if ("melee-category.category-content.iron-sword".equals(getYml().getString(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element8.path"))) {
+                    getYml().set(ConfigPath.SHOP_QUICK_DEFAULTS_PATH + ".element8.path", "melee-category.category-content.stick");
+                }
+                if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sword")) {
+                    getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone-sword", null);
+                    getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".iron-sword", null);
+                    getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".diamond-sword", null);
+                    getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-sword", null);
+                    addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier1",
+                            BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"), 0, 1, false, 10, "iron", true, true, true);
+                    addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier1", "stone-sword",
+                            BedWars.getForCurrentVersion("STONE_SWORD", "STONE_SWORD", "STONE_SWORD"), 0, 1, "", "", "", false);
+                    addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier2",
+                            BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"), 0, 1, false, 7, "gold", true, true, true);
+                    addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier2", "iron-sword",
+                            BedWars.getForCurrentVersion("IRON_SWORD", "IRON_SWORD", "IRON_SWORD"), 0, 1, "", "", "", false);
+                    addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier3",
+                            BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"), 0, 1, false, 3, "emerald", true, true, true);
+                    addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier3", "diamond-sword",
+                            BedWars.getForCurrentVersion("DIAMOND_SWORD", "DIAMOND_SWORD", "DIAMOND_SWORD"), 0, 1, "", "", "", false);
+                    addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", 19, "tier4",
+                            "NETHERITE_SWORD", 0, 1, false, 6, "emerald", true, true, true);
+                    addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "tier4", "netherite-sword",
+                            "NETHERITE_SWORD", 0, 1, "", "", "", false);
+                    if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stick")) {
+                        getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stick." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 20);
+                    }
+                    if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".mace")) {
+                        getYml().set(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".mace." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 22);
+                    }
+                }
+                String stickCostPath = ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stick."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String stickCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stick."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(stickCostPath) == 10 && "gold".equalsIgnoreCase(getYml().getString(stickCurrencyPath))) {
+                    getYml().set(stickCostPath, 5);
+                }
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stick2")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick2", 21, "tier1",
+                        BedWars.getForCurrentVersion("STICK", "STICK", "STICK"), 0, 1, true, 12, "gold", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick2", "tier1", "stick",
+                        BedWars.getForCurrentVersion("STICK", "STICK", "STICK"), 0, 1, "KNOCKBACK 2", "", "", false);
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_MELEE + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".mace")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", 24, "tier1",
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", 22, "tier1",
                         "MACE", 0, 1, false, 8, "emerald", false, false, true);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "tier1", "mace",
                         "MACE", 0, 1, "", "", "", false);
@@ -418,6 +497,12 @@ public class ShopManager extends ConfigManager implements IShopManager {
                         "NETHERITE_AXE", 0, 1, true, 9, "gold", true, true);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "axe", "tier5", "netherite-axe",
                         "NETHERITE_AXE", 0, 1, "DIG_SPEED 1", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_TOOLS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".efficiency-shears")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "efficiency-shears", 22, "tier1",
+                        BedWars.getForCurrentVersion("SHEARS", "SHEARS", "SHEARS"), 0, 1, true, 40, "iron", false, false, true);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "efficiency-shears", "tier1", "shears",
+                        BedWars.getForCurrentVersion("SHEARS", "SHEARS", "SHEARS"), 0, 1, "DIG_SPEED 2", "", "", false);
             }
         }
 
@@ -452,6 +537,14 @@ public class ShopManager extends ConfigManager implements IShopManager {
         }
 
         if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY)) {
+            String gappleCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".golden-apple."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+            String gappleCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".golden-apple."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+            if (!isFirstTime() && getYml().getInt(gappleCostPath) == 3 && "gold".equalsIgnoreCase(getYml().getString(gappleCurrencyPath))) {
+                getYml().set(gappleCostPath, 2);
+                getYml().set(gappleCurrencyPath, "emerald");
+            }
             String fireballCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".fireball."
                     + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
             String fireballCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".fireball."
@@ -459,17 +552,35 @@ public class ShopManager extends ConfigManager implements IShopManager {
             if (!isFirstTime() && getYml().getInt(fireballCostPath) == 40 && "iron".equalsIgnoreCase(getYml().getString(fireballCurrencyPath))) {
                 getYml().set(fireballCostPath, 50);
             }
-            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".lava-bucket")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", 32, "tier1",
-                        "LAVA_BUCKET", 0, 1, false, 50, "iron", false, false);
-                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", "tier1", "lava-bucket",
-                        "LAVA_BUCKET", 0, 1, "", "", "", false);
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".lava-bucket")) {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".lava-bucket", null);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".empty-bucket")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "empty-bucket", 32, "tier1",
+                        "BUCKET", 0, 1, false, 1, "emerald", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "empty-bucket", "tier1", "empty-bucket",
+                        "BUCKET", 0, 1, "", "", "&bReusable Bucket", false);
+            } else {
+                String bucketCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".empty-bucket."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String bucketCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".empty-bucket."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(bucketCostPath) == 24 && "iron".equalsIgnoreCase(getYml().getString(bucketCurrencyPath))) {
+                    getYml().set(bucketCostPath, 1);
+                    getYml().set(bucketCurrencyPath, "emerald");
+                }
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wind-charge")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", 33, "tier1",
                         "WIND_CHARGE", 0, 4, false, 64, "iron", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", "tier1", "wind-charge",
                         "WIND_CHARGE", 0, 4, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".portable-team-chest")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "portable-team-chest", 34, "tier1",
+                        "ENDER_CHEST", 0, 1, false, 16, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "portable-team-chest", "tier1", "portable-team-chest",
+                        "ENDER_CHEST", 0, 1, "", "", "&aPortable Team Chest", false);
             }
         }
 
@@ -701,12 +812,21 @@ public class ShopManager extends ConfigManager implements IShopManager {
     private void ensureDefaultShopMessages() {
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", "%bw_color%Pointed Dripstone",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "oak-button", "%bw_color%Oak Button",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Handy buttons for redstone or", "&7blocking placements.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "%bw_color%Packed Ice",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "sword", "%bw_color%Sword %bw_tier%",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "&7Tier: &e%bw_tier%",
+                        "", "&7This is an upgradable item.", "&7It will lose 1 tier upon", "&7death!",
+                        "", "&7You will permanently", "&7respawn with at least the", "&7lowest tier.",
+                        "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "stick2", "%bw_color%Stick (KnockBack II)",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "%bw_color%Netherite Sword",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "%bw_color%Mace",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Deal devastating smash damage", "&7when falling onto enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "efficiency-shears", "%bw_color%Shears (Efficiency II)",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Cut through wool even faster!", "&7Lost upon death.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "netherite-armor", "%bw_color%Permanent Netherite Armor",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Netherite leggings and boots", "&7which you will always spawn with.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_RANGED, "trident1", "%bw_color%Trident",
@@ -717,10 +837,12 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_POTIONS, "invisibility-splash", "%bw_color%Splash Invisibility Potion (25 seconds)",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw to grant 25 seconds of", "&7invisibility on impact.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "lava-bucket", "%bw_color%Lava Bucket",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for slowing and burning", "&7approaching enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "wind-charge", "%bw_color%Wind Charge",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "portable-team-chest", "%bw_color%Portable Team Chest",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click anywhere to access", "&7your team's shared base chest.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "empty-bucket", "%bw_color%Empty Bucket",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
     }
 
     private void saveShopItemMessages(String category, String content, String name, java.util.List<String> lore) {

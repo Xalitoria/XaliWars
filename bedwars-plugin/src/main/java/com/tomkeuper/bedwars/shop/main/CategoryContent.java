@@ -136,6 +136,7 @@ public class CategoryContent implements ICategoryContent {
             /*if (ctt.isLoaded())*/
             contentTiers.add(ctt);
         }
+        contentTiers.sort(java.util.Comparator.comparingInt(IContentTier::getValue));
 
         itemNamePath = Messages.SHOP_CONTENT_TIER_ITEM_NAME.replace("%category%", categoryName).replace("%content%", contentName);
         for (Language lang : Language.getLanguages()) {

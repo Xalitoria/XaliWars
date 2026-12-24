@@ -21,6 +21,7 @@
 package com.tomkeuper.bedwars.listeners;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.api.arena.GameState;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.team.ITeam;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
@@ -28,6 +29,7 @@ import com.tomkeuper.bedwars.api.items.handlers.IPermanentItem;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.api.server.ServerType;
 import com.tomkeuper.bedwars.arena.Arena;
+import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.configuration.Sounds;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import com.tomkeuper.bedwars.shop.ShopCache;
@@ -136,6 +138,23 @@ public class Interact implements Listener {
         if (BedWars.getAPI().getAFKUtil().isPlayerAFK(e.getPlayer())) {
             BedWars.getAPI().getAFKUtil().setPlayerAFK(e.getPlayer(), false);
         }
+        if (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            ItemStack hand = e.getItem() != null ? e.getItem() : nms.getItemInHand(p);
+            if (hand != null && hand.getType() != Material.AIR && "true".equals(nms.getTag(hand, "PORTABLE_TEAM_CHEST"))) {
+                IArena arena = Arena.getArenaByPlayer(p);
+                if (arena != null) {
+                    e.setCancelled(true);
+                    if (arena.getStatus() != GameState.playing || arena.isSpectator(p) || arena.getRespawnSessions().containsKey(p)) {
+                        return;
+                    }
+                    ITeam team = arena.getTeam(p);
+                    if (team instanceof BedWarsTeam) {
+                        p.openInventory(((BedWarsTeam) team).getTeamChestInventory());
+                    }
+                    return;
+                }
+            }
+        }
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK) {
             Block b = e.getClickedBlock();
             if (b == null) return;
@@ -177,7 +196,15 @@ public class Interact implements Listener {
                             if (!(owner.getMembers().isEmpty() && owner.isBedDestroyed())) {
                                 e.setCancelled(true);
                                 BedWars.plugin.adventure().player(p).sendMessage(ChatFormatting.parseLegacyMini(getMsg(p, Messages.INTERACT_CHEST_CANT_OPEN_TEAM_ELIMINATED)));
+                                return;
                             }
+                        }
+                        ItemStack hand = e.getItem() != null ? e.getItem() : nms.getItemInHand(p);
+                        boolean sneakingWithBlock = p.isSneaking() && hand != null && hand.getType() != Material.AIR && hand.getType().isBlock();
+                        if (!sneakingWithBlock && owner instanceof BedWarsTeam) {
+                            e.setCancelled(true);
+                            p.openInventory(((BedWarsTeam) owner).getTeamChestInventory());
+                            return;
                         }
                     }
                 }

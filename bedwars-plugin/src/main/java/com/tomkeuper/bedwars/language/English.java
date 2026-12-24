@@ -429,16 +429,19 @@ public class English extends Language {
         addContentMessages(yml, "obsidian", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Obsidian", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Extreme protection for your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "wood", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Wood", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "pointed-dripstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Pointed Dripstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        addContentMessages(yml, "oak-button", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Oak Button", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Handy buttons for redstone or", "&7blocking placements.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "packed-ice", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Packed Ice", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_MELEE, "&8Melee", "&aMelee", Collections.singletonList("&eClick to view!"));
 
+        addContentMessages(yml, "sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Sword %bw_tier%", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "&7Tier: &e%bw_tier%",
+                "", "&7This is an upgradable item.", "&7It will lose 1 tier upon", "&7death!", "", "&7You will permanently", "&7respawn with at least the", "&7lowest tier.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "stone-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Stone Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "iron-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Iron Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "diamond-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Diamond Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "netherite-sword", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Netherite Sword", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "mace", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Mace", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Deal devastating smash damage", "&7when falling onto enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "stick", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Stick (KnockBack I)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "stick2", ConfigPath.SHOP_PATH_CATEGORY_MELEE, "%bw_color%Stick (KnockBack II)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_ARMOR, "&8Armor", "&aArmor", Collections.singletonList("&eClick to view!"));
 
@@ -455,6 +458,8 @@ public class English extends Language {
 
         addContentMessages(yml, "shears", ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "%bw_color%Permanent Shears", Arrays.asList("&7Cost: %bw_cost% %bw_currency%",
                 "", "&7Great to get rid of wool. You", "&7will always spawn with these shears.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "efficiency-shears", ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "%bw_color%Shears (Efficiency II)", Arrays.asList("&7Cost: %bw_cost% %bw_currency%",
+                "", "&7Cut through wool even faster!", "&7Lost upon death.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "pickaxe", ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "%bw_color%Pickaxe %bw_tier%", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "&7Tier: &e%bw_tier%",
                 "", "&7This is an upgradable item.", "&7It will lose 1 tier upon.", "&7death!", "", "&7You will permanently", "&7respawn with at least the", "&7lowest tier.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "axe", ConfigPath.SHOP_PATH_CATEGORY_TOOLS, "%bw_color%Axe %bw_tier%", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "&7Tier: &e%bw_tier%",
@@ -499,8 +504,9 @@ public class English extends Language {
         addContentMessages(yml, "sponge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Sponge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for soaking up water.",
                 "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "tower", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Compact Pop-up Tower", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Place a compact pop-up", "&7tower defense!", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        addContentMessages(yml, "lava-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Lava Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for slowing and burning", "&7approaching enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "wind-charge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Wind Charge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "portable-team-chest", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Portable Team Chest", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click anywhere to access", "&7your team's shared base chest.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "empty-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Empty Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         //
         yml.addDefault(Messages.MEANING_NO_TRAP, "No trap!");

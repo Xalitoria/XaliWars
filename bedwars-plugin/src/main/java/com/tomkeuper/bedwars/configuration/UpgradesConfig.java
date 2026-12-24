@@ -39,7 +39,7 @@ public class UpgradesConfig extends ConfigManager {
                 "trap-slot-first,30", "trap-slot-second,31", "trap-slot-third,32");
         List<String> elements = Arrays.asList("upgrade-swords,11", "upgrade-fire-aspect,12", "upgrade-armor,13",
                 "upgrade-thorns,14", "upgrade-boots,15",
-                "upgrade-miner,20", "upgrade-forge,21", "upgrade-heal-pool,22", "upgrade-dragon,23", "category-traps,24",
+                "upgrade-miner,20", "upgrade-forge,21", "upgrade-heal-pool,22", "category-traps,24",
                 "separator-glass,27,28,29,30,31,32,33,34,35",
                 "trap-slot-first,39", "trap-slot-second,40", "trap-slot-third,41");
         yml.addDefault("default-upgrades-settings.menu-size", 54);
@@ -54,6 +54,16 @@ public class UpgradesConfig extends ConfigManager {
                 && legacyElements.equals(yml.getStringList("default-upgrades-settings.menu-content"))) {
             yml.set("default-upgrades-settings.menu-size", 54);
             yml.set("default-upgrades-settings.menu-content", elements);
+        }
+
+        if (!isFirstTime()) {
+            List<String> currentMenu = yml.getStringList("default-upgrades-settings.menu-content");
+            if (currentMenu.removeIf(entry -> entry.startsWith("upgrade-dragon,"))) {
+                yml.set("default-upgrades-settings.menu-content", currentMenu);
+            }
+            if (yml.isSet("upgrade-dragon")) {
+                yml.set("upgrade-dragon", null);
+            }
         }
 
         if (isFirstTime()) {
@@ -120,11 +130,6 @@ public class UpgradesConfig extends ConfigManager {
             addDefaultDisplayItem("upgrade-heal-pool.tier-1", "BEACON", 0, 1, false);
             yml.addDefault("upgrade-heal-pool.tier-1.receive", Collections.singletonList("player-effect: REGENERATION,1,0,base"));
 
-            yml.addDefault("upgrade-dragon.tier-1.currency", "diamond");
-            yml.addDefault("upgrade-dragon.tier-1.cost", 5);
-            addDefaultDisplayItem("upgrade-dragon.tier-1", "DRAGON_EGG", 0, 1, false);
-            yml.addDefault("upgrade-dragon.tier-1.receive", Collections.singletonList("dragon: 2"));
-
             addDefaultDisplayItem("category-traps", "LEATHER", 0, 1, false);
             yml.addDefault("category-traps.category-content", Arrays.asList("base-trap-1,10", "base-trap-2,11",
                     "base-trap-3,12", "base-trap-4,13", "separator-back,31"));
@@ -161,6 +166,14 @@ public class UpgradesConfig extends ConfigManager {
             //noinspection ArraysAsListWithZeroOrOneArgument
             yml.addDefault("separator-back.on-click.console", Arrays.asList(""));
             addDefaultDisplayItem("separator-back", "ARROW", 0, 1, false);
+        }
+
+        if (isFirstTime() || !yml.isSet("upgrade-swords.tier-1.group-costs")) {
+            yml.addDefault("upgrade-swords.tier-1.cost", 4);
+            yml.addDefault("upgrade-swords.tier-1.group-costs.solo", 4);
+            yml.addDefault("upgrade-swords.tier-1.group-costs.doubles", 4);
+            yml.addDefault("upgrade-swords.tier-1.group-costs.3v3v3v3", 8);
+            yml.addDefault("upgrade-swords.tier-1.group-costs.4v4v4v4", 8);
         }
 
         if (isFirstTime() || !yml.isSet("upgrade-swords.tier-2")) {

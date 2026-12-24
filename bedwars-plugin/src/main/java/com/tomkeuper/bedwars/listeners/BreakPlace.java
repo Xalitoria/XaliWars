@@ -118,6 +118,10 @@ public class BreakPlace implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
         if (e.isCancelled()) return;
+        if (e.getItemInHand() != null && "true".equals(nms.getTag(e.getItemInHand(), "PORTABLE_TEAM_CHEST"))) {
+            e.setCancelled(true);
+            return;
+        }
 
         //Prevent player from placing during the removal from the arena
         IArena arena = Arena.getArenaByIdentifier(e.getBlock().getWorld().getName());
@@ -480,10 +484,28 @@ public class BreakPlace implements Listener {
                 }
             }
         }
-        IArena a = Arena.getArenaByPlayer(e.getPlayer());
+        Player p = e.getPlayer();
+        IArena a = Arena.getArenaByPlayer(p);
         if (a != null) {
-            if (a.isSpectator(e.getPlayer()) || a.getStatus() != GameState.playing || a.getRespawnSessions().containsKey(e.getPlayer()))
+            if (a.isSpectator(p) || a.getStatus() != GameState.playing || a.getRespawnSessions().containsKey(p)) {
                 e.setCancelled(true);
+                return;
+            }
+            ItemStack held = getBucketHandItem(p, e);
+            if (held != null && "true".equals(nms.getTag(held, "REUSABLE_BUCKET"))) {
+                if (e.getItemStack() == null || e.getItemStack().getType() != Material.WATER_BUCKET) {
+                    e.setCancelled(true);
+                    return;
+                }
+                for (Region r : a.getRegionsList()) {
+                    if (r.isInRegion(e.getBlockClicked().getLocation()) && r.isProtected()) {
+                        e.setCancelled(true);
+                        BedWars.plugin.adventure().player(p).sendMessage(ChatFormatting.parseLegacyMini(getMsg(p, Messages.INTERACT_CANNOT_PLACE_BLOCK)));
+                        return;
+                    }
+                }
+                e.setItemStack(tagReusableBucket(e.getItemStack()));
+            }
         }
     }
 
@@ -528,6 +550,7 @@ public class BreakPlace implements Listener {
             if (e.getBlockClicked().getRelative(e.getBlockFace()).getLocation().getBlockY() <= a.getConfig().getInt(ConfigPath.ARENA_CONFIGURATION_MIN_BUILD_Y)) {
                 e.setCancelled(true);
                 BedWars.plugin.adventure().player(p).sendMessage(ChatFormatting.parseLegacyMini(getMsg(p, Messages.ARENA_MIN_BUILD_LIMIT_REACHED)));
+                return;
             }
 
             for (Region r : a.getRegionsList()) {
@@ -537,9 +560,36 @@ public class BreakPlace implements Listener {
                     return;
                 }
             }
+            ItemStack held = getBucketHandItem(p, e);
+            if (held != null && "true".equals(nms.getTag(held, "REUSABLE_BUCKET"))) {
+                e.setItemStack(tagReusableBucket(e.getItemStack()));
+                return;
+            }
             /* Remove empty bucket */
             Bukkit.getScheduler().runTaskLater(plugin, () -> nms.minusAmount(e.getPlayer(), e.getItemStack(), 1), 3L);
         }
+    }
+
+    private ItemStack getBucketHandItem(Player player, Object bucketEvent) {
+        try {
+            Object hand = bucketEvent.getClass().getMethod("getHand").invoke(bucketEvent);
+            if (hand != null && "OFF_HAND".equals(hand.toString())) {
+                return (ItemStack) player.getInventory().getClass().getMethod("getItemInOffHand").invoke(player.getInventory());
+            }
+        } catch (Throwable ignored) {
+        }
+        return nms.getItemInHand(player);
+    }
+
+    private ItemStack tagReusableBucket(ItemStack item) {
+        if (item == null) return null;
+        ItemStack tagged = item.clone();
+        org.bukkit.inventory.meta.ItemMeta meta = tagged.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', "&r&bReusable Bucket"));
+            tagged.setItemMeta(meta);
+        }
+        return nms.setTag(tagged, "REUSABLE_BUCKET", "true");
     }
 
 

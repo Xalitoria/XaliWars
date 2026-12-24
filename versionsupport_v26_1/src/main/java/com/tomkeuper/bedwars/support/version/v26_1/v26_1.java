@@ -331,6 +331,7 @@ public class v26_1 extends VersionSupport {
         }
         EnderDragon ed = (EnderDragon) l.getWorld().spawnEntity(l, EntityType.ENDER_DRAGON);
         ed.setPhase(EnderDragon.Phase.CIRCLING);
+        ed.setGlowing(true);
         return ed;
     }
 
