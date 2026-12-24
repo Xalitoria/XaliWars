@@ -20,30 +20,42 @@ import static com.tomkeuper.bedwars.support.version.common.VersionCommon.api;
 
 public class MainUtils {
     public static List<Item> getSimilarItemsAround(Item item) {
-        // We get all the items around the item that are of the same type.
+        // We get all generated items around the item that are of the same type.
         List<Item> items = item.getNearbyEntities(0.5, 0.5, 0.5).stream()
-                .filter(entity -> entity instanceof Item)
-                .filter(entity -> ((Item) entity).getItemStack().getType() == item.getItemStack().getType())
-                .filter(entity -> entity.getLocation().distance(item.getLocation()) < 0.1)
+                .filter(entity -> entity instanceof Item && !entity.equals(item))
                 .map(entity -> (Item) entity)
+                .filter(other -> other.getItemStack().getType() == item.getItemStack().getType())
+                .filter(other -> other.getItemStack().hasItemMeta()
+                        && other.getItemStack().getItemMeta().hasDisplayName()
+                        && other.getItemStack().getItemMeta().getDisplayName().contains("custom"))
+                .filter(other -> other.getLocation().distance(item.getLocation()) < 0.1)
                 .collect(Collectors.toList());
         items.add(item);
         return items;
     }
 
-    public static void manageGeneratorPickUp(Player player, Item item, List<Item> items) {
-        int amount = items.size();
-
-        if (amount > 1) {
-            // We remove the item that is being picked up from the list.
-            items.remove(item);
-            // We remove the entities to prevent more than one item from being picked up.
-            items.forEach(Entity::remove);
+    public static int getTotalItemAmount(List<Item> items) {
+        int total = 0;
+        for (Item i : items) {
+            if (i != null && i.getItemStack() != null) {
+                total += i.getItemStack().getAmount();
+            }
         }
-        // If the amount is 1, then the player is already picking up the item, so we don't need to add it to their inventory again.
-        if (amount == 1) return;
-        // We add the item to the player's inventory and remove 1 from the amount to account for the item that is already being picked up.
-        player.getInventory().addItem(new ItemStack(item.getItemStack().getType(), amount-1));
+        return total;
+    }
+
+    public static void manageGeneratorPickUp(Player player, Item item, List<Item> items) {
+        int extraAmount = 0;
+        for (Item other : items) {
+            if (other == null || other.equals(item)) continue;
+            if (other.getItemStack() != null) {
+                extraAmount += other.getItemStack().getAmount();
+            }
+            other.remove();
+        }
+        if (extraAmount <= 0) return;
+        // Give the merged extra stacks (the primary item entity itself is picked up normally by Minecraft)
+        player.getInventory().addItem(new ItemStack(item.getItemStack().getType(), extraAmount));
     }
 
     /**

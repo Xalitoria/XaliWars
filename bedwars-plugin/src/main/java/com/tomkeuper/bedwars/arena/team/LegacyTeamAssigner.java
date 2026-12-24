@@ -40,7 +40,24 @@ public class LegacyTeamAssigner {
     public static void assignTeams(IArena arena){
         //Check who is having parties
         List<Player> skip = new ArrayList<>(), owners = new ArrayList<>();
+
+        // Assign players who manually selected a team first
         for (Player p : arena.getPlayers()) {
+            ITeam selected = TeamSelectorGUI.getSelectedTeam(arena, p);
+            if (selected != null && selected.getSize() < arena.getMaxInTeam()) {
+                TeamAssignEvent e = new TeamAssignEvent(p, selected, arena);
+                Bukkit.getPluginManager().callEvent(e);
+                if (!e.isCancelled()) {
+                    p.closeInventory();
+                    selected.addPlayers(p);
+                    skip.add(p);
+                }
+            }
+        }
+        TeamSelectorGUI.clearArena(arena);
+
+        for (Player p : arena.getPlayers()) {
+            if (skip.contains(p)) continue;
             if (getPartyManager().hasParty(p) && getPartyManager().isOwner(p)) {
                 owners.add(p);
             }
@@ -63,16 +80,16 @@ public class LegacyTeamAssigner {
                             t.addPlayers(p);
                         }
                         for (Player mem : getPartyManager().getMembers(p)) {
-                            if (mem != p) {
+                            if (mem != p && !skip.contains(mem)) {
                                 IArena ia = Arena.getArenaByPlayer(mem);
                                 if (ia == null) {
                                     continue;
                                 } else if (!ia.equals(arena)) {
                                     continue;
                                 }
-                                TeamAssignEvent ee = new TeamAssignEvent(p, t, arena);
+                                TeamAssignEvent ee = new TeamAssignEvent(mem, t, arena);
                                 Bukkit.getPluginManager().callEvent(ee);
-                                if (!e.isCancelled()) {
+                                if (!ee.isCancelled()) {
                                     t.addPlayers(mem);
                                 }
                                 skip.add(mem);

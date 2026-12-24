@@ -21,20 +21,21 @@
 package com.tomkeuper.bedwars.arena.feature;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.team.ITeam;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
 import com.tomkeuper.bedwars.api.events.player.PlayerGeneratorCollectEvent;
 import com.tomkeuper.bedwars.arena.Arena;
+import com.tomkeuper.bedwars.configuration.Sounds;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
+import java.util.Map;
 
 public class GenSplitFeature implements Listener {
     private static GenSplitFeature instance;
@@ -51,27 +52,41 @@ public class GenSplitFeature implements Listener {
 
     @EventHandler
     public void onIslandGenPickup(PlayerGeneratorCollectEvent e) {
-        if (!e.isCancelled() && (e.getItemStack().getType() == Material.IRON_INGOT || e.getItemStack().getType() == Material.GOLD_INGOT)) {
-            Location pl = e.getPlayer().getLocation();
-            Player p = e.getPlayer();
+        if (e.isCancelled() || e.getAmount() <= 0) return;
+        Material type = e.getItemStack().getType();
+        if (type != Material.IRON_INGOT && type != Material.GOLD_INGOT) return;
 
-            int splitRange = Arena.getArenaByPlayer(p).getConfig().getInt(ConfigPath.ARENA_GENERATOR_SPLIT_RANGE);
-            List<Entity> nearbyEntities = (List) pl.getWorld().getNearbyEntities(pl, splitRange, splitRange, 2.0);
+        Player p = e.getPlayer();
+        IArena arena = e.getArena() != null ? e.getArena() : Arena.getArenaByPlayer(p);
+        if (arena == null) return;
 
-            for (Entity entity : pl.getWorld().getEntities()) {
-                if (nearbyEntities.contains(entity) && entity instanceof Player) {
-                    Player pickupPlayer = (Player) entity;
-                    if (pickupPlayer.getUniqueId() != p.getUniqueId()) {
-                        if (Arena.getArenaByPlayer(pickupPlayer) == null) BedWars.debug("pickupPlayer: " + pickupPlayer.getName() + " is not in an arena. Event triggered by: " + p.getName());
-                        ITeam team = Arena.getArenaByPlayer(pickupPlayer).getTeam(p);
-                        ITeam rt = Arena.getArenaByPlayer(pickupPlayer).getTeam(pickupPlayer);
+        ITeam team = arena.getTeam(p);
+        if (team == null) return;
 
-                        if (team == rt) {
-                            ItemStack item = new ItemStack(e.getItemStack().getType(), e.getAmount());
-                            if (!BedWars.getAPI().getAFKUtil().isPlayerAFK(pickupPlayer)) pickupPlayer.getInventory().addItem(item);
-                        }
-                    }
-                }
+        double splitRange = arena.getConfig().getDouble(ConfigPath.ARENA_GENERATOR_SPLIT_RANGE);
+        Location center = (e.getItem() != null && e.getItem().getLocation() != null)
+                ? e.getItem().getLocation()
+                : p.getLocation();
+
+        for (Player teammate : team.getMembers()) {
+            if (teammate == null || teammate.getUniqueId().equals(p.getUniqueId())) continue;
+            if (!teammate.isOnline() || teammate.isDead()) continue;
+            if (!arena.isPlayer(teammate) || arena.isSpectator(teammate) || arena.isReSpawning(teammate)) continue;
+            if (BedWars.getAPI().getAFKUtil().isPlayerAFK(teammate)) continue;
+
+            Location tl = teammate.getLocation();
+            if (tl.getWorld() == null || !tl.getWorld().equals(center.getWorld())) continue;
+            if (Math.abs(tl.getX() - center.getX()) > splitRange
+                    || Math.abs(tl.getY() - center.getY()) > splitRange
+                    || Math.abs(tl.getZ() - center.getZ()) > splitRange) {
+                continue;
+            }
+
+            ItemStack item = new ItemStack(type, e.getAmount());
+            Map<Integer, ItemStack> leftover = teammate.getInventory().addItem(item);
+            int notAdded = leftover.values().stream().mapToInt(ItemStack::getAmount).sum();
+            if (notAdded < e.getAmount()) {
+                Sounds.playSound("gen-split-pickup", teammate);
             }
         }
     }

@@ -43,6 +43,22 @@ public class TeamAssigner implements ITeamAssigner {
      * @param arena The arena to assign teams in.
      */
     public void assignTeams(IArena arena) {
+        skip.clear();
+
+        // Assign players who manually selected a team first
+        for (Player player : arena.getPlayers()) {
+            ITeam selected = TeamSelectorGUI.getSelectedTeam(arena, player);
+            if (selected != null && selected.getSize() < arena.getMaxInTeam()) {
+                TeamAssignEvent e = new TeamAssignEvent(player, selected, arena);
+                Bukkit.getPluginManager().callEvent(e);
+                if (!e.isCancelled()) {
+                    player.closeInventory();
+                    selected.addPlayers(player);
+                    skip.add(player);
+                }
+            }
+        }
+        TeamSelectorGUI.clearArena(arena);
 
         // setup team up parties first
         if (arena.getPlayers().size() > arena.getMaxInTeam() && arena.getMaxInTeam() > 1) {
@@ -58,7 +74,7 @@ public class TeamAssigner implements ITeamAssigner {
                 members = new ArrayList<>(members);
 
                 if (members.isEmpty()) continue;
-                members.removeIf(member -> !arena.isPlayer(member));
+                members.removeIf(member -> !arena.isPlayer(member) || skip.contains(member));
                 if (members.isEmpty()) continue;
 
                 teams.add(members);
@@ -106,7 +122,10 @@ public class TeamAssigner implements ITeamAssigner {
         BedWars.debug("Assigning teams for arena: " + arena.getArenaName() + " with; max in team: " + arena.getMaxInTeam() + " size: " + arena.getPlayers().size() + " teams: " + arena.getTeams().size());
         for (Player player: remainingPlayers) {
             player.closeInventory();
-            findTargetTeam(arena.getTeams(),arena.getMaxInTeam(), arena.getPlayers().size()).addPlayers(player);
+            ITeam target = findTargetTeam(arena.getTeams(), arena.getMaxInTeam(), arena.getPlayers().size());
+            if (target != null) {
+                target.addPlayers(player);
+            }
         }
     }
 

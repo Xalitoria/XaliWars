@@ -194,7 +194,16 @@ public class MainConfig extends ConfigManager {
 
         /* Pre Game Command Items */
         savePreGameCommandItem("stats", null, false, BedWars.getForCurrentVersion("SKULL_ITEM", "SKULL_ITEM", "PLAYER_HEAD"), 3, 0);
+        savePreGameCommandItem("team-selector", null, false, "COMPASS", 0, 4);
         savePreGameCommandItem("leave", null, false, BedWars.getForCurrentVersion("BED", "BED", "RED_BED"), 0, 8);
+        if (!isFirstTime() && yml.contains(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_PATH)
+                && !yml.contains(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_PATH + ".team-selector")) {
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_MATERIAL.replace("%path%", "team-selector"), "COMPASS");
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_DATA.replace("%path%", "team-selector"), 0);
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_ENCHANTED.replace("%path%", "team-selector"), false);
+            yml.set(ConfigPath.GENERAL_CONFIGURATION_PRE_GAME_ITEMS_SLOT.replace("%path%", "team-selector"), 4);
+            save();
+        }
 
         /* Spectator Command Items */
         saveSpectatorCommandItem("teleporter", "bw teleporter", false, BedWars.getForCurrentVersion("SKULL_ITEM", "SKULL_ITEM", "PLAYER_HEAD"), 3, 0);

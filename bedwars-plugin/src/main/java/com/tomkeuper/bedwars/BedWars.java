@@ -71,6 +71,7 @@ import com.tomkeuper.bedwars.handlers.items.SpectatorItem;
 import com.tomkeuper.bedwars.handlers.main.CommandItemHandler;
 import com.tomkeuper.bedwars.handlers.main.LeaveItemHandler;
 import com.tomkeuper.bedwars.handlers.main.StatsItemHandler;
+import com.tomkeuper.bedwars.handlers.main.TeamSelectorItemHandler;
 import com.tomkeuper.bedwars.language.*;
 import com.tomkeuper.bedwars.levels.internal.InternalLevel;
 import com.tomkeuper.bedwars.levels.internal.LevelListeners;
@@ -564,7 +565,13 @@ public class BedWars extends JavaPlugin {
         // Startup migration: convert legacy Quick Buy identifiers to scoped format
         com.tomkeuper.bedwars.shop.ShopDataMigrator.runIfNeeded();
 
-        registerItemHandlers(new StatsItemHandler("stats", this, api), new CommandItemHandler("command", this, api), new LeaveItemHandler("leave", this, api));
+        registerItemHandlers(
+                new StatsItemHandler("stats", this, api),
+                new CommandItemHandler("command", this, api),
+                new LeaveItemHandler("leave", this, api),
+                new TeamSelectorItemHandler("team-selector", this, api)
+        );
+        com.tomkeuper.bedwars.arena.team.TeamSelectorGUI.init();
 
         /* Initialize instances */
         shopCache = new ShopCache();
