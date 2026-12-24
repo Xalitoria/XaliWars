@@ -77,7 +77,13 @@ public class ShopManager extends ConfigManager implements IShopManager {
         //specials
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_ENABLE, true);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_REMOVES_INVISIBILITY, false);
-        getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL, BedWars.getForCurrentVersion("SNOW_BALL", "SNOW_BALL", "SNOWBALL"));
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL, "SILVERFISH_SPAWN_EGG");
+        if (!isFirstTime()) {
+            String sfMat = getYml().getString(ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL);
+            if ("SNOWBALL".equalsIgnoreCase(sfMat) || "SNOW_BALL".equalsIgnoreCase(sfMat)) {
+                getYml().set(ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL, "SILVERFISH_SPAWN_EGG");
+            }
+        }
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_DATA, 0);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_HEALTH, 8.0);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_SILVERFISH_DAMAGE, 4.0);
@@ -93,6 +99,24 @@ public class ShopManager extends ConfigManager implements IShopManager {
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_DESPAWN, 240);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_SPEED, 0.25);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_PATH_FINDING_TICKS, 20);
+
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_ENABLE, true);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_REMOVES_INVISIBILITY, false);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL, "GHAST_SPAWN_EGG");
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_DATA, 0);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_HEALTH, 40.0);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN, 240);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_SPEED, 0.25);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_PATH_FINDING_TICKS, 20);
+
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_ENABLE, true);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_REMOVES_INVISIBILITY, false);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_MATERIAL, "CREEPER_SPAWN_EGG");
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_DATA, 0);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_HEALTH, 20.0);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_DESPAWN, 30);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_SPEED, 0.25);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_PATH_FINDING_TICKS, 20);
 
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_TOWER_ENABLE, true);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_TOWER_MATERIAL, BedWars.getForCurrentVersion("CHEST", "CHEST", "CHEST"));
@@ -336,8 +360,8 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     0, 1, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "bedbug", 20, "tier1",
-                    BedWars.getForCurrentVersion("SNOW_BALL", "SNOW_BALL", "SNOWBALL"), 0, 1, false, 40, "iron", false, false);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "bedbug", "tier1", "bedbug", BedWars.getForCurrentVersion("SNOW_BALL", "SNOW_BALL", "SNOWBALL"),
+                    "SILVERFISH_SPAWN_EGG", 0, 1, false, 40, "iron", false, false);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "bedbug", "tier1", "bedbug", "SILVERFISH_SPAWN_EGG",
                     0, 1, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "dream-defender", 21, "tier1",
@@ -582,6 +606,38 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "portable-team-chest", "tier1", "portable-team-chest",
                         "ENDER_CHEST", 0, 1, "", "", "&aPortable Team Chest", false);
             }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ghast")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ghast", 37, "tier1",
+                        "GHAST_SPAWN_EGG", 0, 1, false, 20, "gold", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ghast", "tier1", "ghast",
+                        "GHAST_SPAWN_EGG", 0, 1, "", "", "", false);
+            }
+            if (!isFirstTime()) {
+                String bedbugDisplayMatPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".bedbug."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_ITEM_MATERIAL;
+                String bedbugBuyMatPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".bedbug."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1." + ConfigPath.SHOP_CONTENT_BUY_ITEMS_PATH + ".bedbug.material";
+                if ("SNOWBALL".equalsIgnoreCase(getYml().getString(bedbugDisplayMatPath)) || "SNOW_BALL".equalsIgnoreCase(getYml().getString(bedbugDisplayMatPath))) {
+                    getYml().set(bedbugDisplayMatPath, "SILVERFISH_SPAWN_EGG");
+                }
+                if ("SNOWBALL".equalsIgnoreCase(getYml().getString(bedbugBuyMatPath)) || "SNOW_BALL".equalsIgnoreCase(getYml().getString(bedbugBuyMatPath))) {
+                    getYml().set(bedbugBuyMatPath, "SILVERFISH_SPAWN_EGG");
+                }
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".creeper-egg")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "creeper-egg", 38, "tier1",
+                        "CREEPER_SPAWN_EGG", 0, 1, false, 12, "gold", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "creeper-egg", "tier1", "creeper-egg",
+                        "CREEPER_SPAWN_EGG", 0, 1, "", "", "", false);
+            } else {
+                String creeperCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".creeper-egg."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String creeperCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".creeper-egg."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(creeperCostPath) == 8 && "gold".equalsIgnoreCase(getYml().getString(creeperCurrencyPath))) {
+                    getYml().set(creeperCostPath, 12);
+                }
+            }
         }
 
         if (getYml().get(ConfigPath.SHOP_PATH_CATEGORY_ARMOR + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".netherite-armor") != null) {
@@ -608,6 +664,20 @@ public class ShopManager extends ConfigManager implements IShopManager {
             Material.valueOf(material);
         } catch (Exception ex) {
             BedWars.plugin.getLogger().severe("Invalid material at " + ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL);
+        }
+        try {
+            String material = getYml().getString(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL);
+            BedWars.debug(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL + " is set to: " + material);
+            Material.valueOf(material);
+        } catch (Exception ex) {
+            BedWars.plugin.getLogger().severe("Invalid material at " + ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL);
+        }
+        try {
+            String material = getYml().getString(ConfigPath.SHOP_SPECIAL_CREEPER_MATERIAL);
+            BedWars.debug(ConfigPath.SHOP_SPECIAL_CREEPER_MATERIAL + " is set to: " + material);
+            Material.valueOf(material);
+        } catch (Exception ex) {
+            BedWars.plugin.getLogger().severe("Invalid material at " + ConfigPath.SHOP_SPECIAL_CREEPER_MATERIAL);
         }
 
         getYml().options().copyDefaults(true);
@@ -843,6 +913,16 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click anywhere to access", "&7your team's shared base chest.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "empty-bucket", "%bw_color%Empty Bucket",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ghast", "%bw_color%Ghast",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 4 minutes.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        Language.saveIfNotExists(Messages.SHOP_UTILITY_NPC_GHAST_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
+        Language.saveIfNotExists(Messages.PLAYER_DIE_GHAST_REGULAR, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast!");
+        Language.saveIfNotExists(Messages.PLAYER_DIE_GHAST_FINAL_KILL, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast! &b&lFINAL KILL!");
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "creeper-egg", "%bw_color%Creeper Egg",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw like a snowball to spawn", "&7a TNT-power Creeper that hunts", "&7enemies or nearby enemy beds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        Language.saveIfNotExists(Messages.SHOP_UTILITY_NPC_CREEPER_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
+        Language.saveIfNotExists(Messages.PLAYER_DIE_CREEPER_REGULAR, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper!");
+        Language.saveIfNotExists(Messages.PLAYER_DIE_CREEPER_FINAL_KILL, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper! &b&lFINAL KILL!");
     }
 
     private void saveShopItemMessages(String category, String content, String name, java.util.List<String> lore) {

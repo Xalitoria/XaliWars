@@ -316,6 +316,10 @@ public class Messages {
     public static String PLAYER_DIE_DEBUG_FINAL_KILL = "player-die-bedbug-final";
     public static String PLAYER_DIE_IRON_GOLEM_REGULAR = "player-die-golem-regular";
     public static String PLAYER_DIE_IRON_GOLEM_FINAL_KILL = "player-die-golem-final";
+    public static String PLAYER_DIE_GHAST_REGULAR = "player-die-ghast-regular";
+    public static String PLAYER_DIE_GHAST_FINAL_KILL = "player-die-ghast-final";
+    public static String PLAYER_DIE_CREEPER_REGULAR = "player-die-creeper-regular";
+    public static String PLAYER_DIE_CREEPER_FINAL_KILL = "player-die-creeper-final";
     public static String PLAYER_DIE_PVP_LOG_OUT_REGULAR = "player-die-pvp-log-out-regular";
     public static String PLAYER_DIE_PVP_LOG_OUT_FINAL = "player-die-pvp-log-out-final";
 
@@ -396,6 +400,8 @@ public class Messages {
     public static String SHOP_NEW_PURCHASE = "shop-new-purchase";
     public static String SHOP_UTILITY_NPC_SILVERFISH_NAME = "shop-utility-silverfish";
     public static String SHOP_UTILITY_NPC_IRON_GOLEM_NAME = "shop-utility-iron-golem";
+    public static String SHOP_UTILITY_NPC_GHAST_NAME = "shop-utility-ghast";
+    public static String SHOP_UTILITY_NPC_CREEPER_NAME = "shop-utility-creeper";
     public static String SHOP_INSUFFICIENT_MONEY = "shop-insuff-money";
     public static String SHOP_ALREADY_BOUGHT = "shop-already-bought";
     public static String SHOP_ALREADY_HIGHER_TIER = "shop-already-higher-tier";

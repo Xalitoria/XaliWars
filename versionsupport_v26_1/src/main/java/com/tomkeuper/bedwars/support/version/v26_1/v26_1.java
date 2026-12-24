@@ -275,6 +275,45 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void spawnGhast(Location loc, ITeam bedWarsTeam, double speed, double health, int despawn, int pathFindingTicks) {
+        var attr = new DespawnableAttributes(DespawnableType.GHAST, speed, health, 0, despawn);
+        var entity = despawnableFactory.spawn(attr, loc, bedWarsTeam, pathFindingTicks);
+        new Despawnable(
+                entity,
+                bedWarsTeam, despawn,
+                Messages.SHOP_UTILITY_NPC_GHAST_NAME,
+                PlayerKillEvent.PlayerKillCause.GHAST_FINAL_KILL,
+                PlayerKillEvent.PlayerKillCause.GHAST
+        );
+    }
+
+    @Override
+    public void spawnCreeper(Location loc, ITeam bedWarsTeam, double speed, double health, int despawn, int pathFindingTicks) {
+        var attr = new DespawnableAttributes(DespawnableType.CREEPER, speed, health, 0, despawn);
+        var entity = despawnableFactory.spawn(attr, loc, bedWarsTeam, pathFindingTicks);
+        new Despawnable(
+                entity,
+                bedWarsTeam, despawn,
+                Messages.SHOP_UTILITY_NPC_CREEPER_NAME,
+                PlayerKillEvent.PlayerKillCause.CREEPER_FINAL_KILL,
+                PlayerKillEvent.PlayerKillCause.CREEPER
+        );
+    }
+
+    @Override
+    public org.bukkit.entity.Snowball launchThrowableSpawnEgg(Player player, org.bukkit.inventory.ItemStack eggItem) {
+        org.bukkit.entity.Snowball proj = player.launchProjectile(org.bukkit.entity.Snowball.class);
+        if (eggItem != null) {
+            org.bukkit.inventory.ItemStack visual = eggItem.clone();
+            visual.setAmount(1);
+            proj.setItem(visual);
+        }
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.5f,
+                0.4f / (java.util.concurrent.ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
+        return proj;
+    }
+
+    @Override
     public void minusAmount(Player p, org.bukkit.inventory.@NotNull ItemStack i, int amount) {
         if (i.getAmount() - amount <= 0) {
             if (p.getInventory().getItemInOffHand().equals(i)) {

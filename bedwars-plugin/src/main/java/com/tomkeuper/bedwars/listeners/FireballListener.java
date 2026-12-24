@@ -27,6 +27,7 @@ import com.tomkeuper.bedwars.api.arena.GameState;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.team.ITeam;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
+import com.tomkeuper.bedwars.api.entity.Despawnable;
 import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.arena.Arena;
@@ -39,6 +40,7 @@ import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Fireball;
+import org.bukkit.entity.Ghast;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -120,6 +122,28 @@ public class FireballListener implements Listener {
 
         Location location = e.getEntity().getLocation();
         ProjectileSource projectileSource = e.getEntity().getShooter();
+        if (projectileSource instanceof Ghast && BedWars.nms.isDespawnable((Entity) projectileSource)) {
+            Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) projectileSource).getUniqueId());
+            if (despawnable == null || despawnable.getTeam() == null || despawnable.getTeam().getArena() == null) return;
+            IArena arena = despawnable.getTeam().getArena();
+            if (arena.getStatus() != GameState.playing) return;
+            World world = location.getWorld();
+            if (world == null) return;
+            for (Entity entity : world.getNearbyEntities(location, fireballExplosionSize, fireballExplosionSize, fireballExplosionSize)) {
+                if (!(entity instanceof Player)) continue;
+                Player player = (Player) entity;
+                if (!Arena.isInArena(player) || arena.isSpectator(player) || arena.isReSpawning(player)) continue;
+                if (arena.getTeam(player) == despawnable.getTeam()) continue;
+                LastHit lh = LastHit.getLastHit(player);
+                if (lh != null) {
+                    lh.setDamager((Entity) projectileSource);
+                    lh.setTime(System.currentTimeMillis());
+                } else {
+                    new LastHit(player, (Entity) projectileSource, System.currentTimeMillis());
+                }
+            }
+            return;
+        }
         if (!(projectileSource instanceof Player))  return;
 
         Player source = (Player) projectileSource;
@@ -214,6 +238,13 @@ public class FireballListener implements Listener {
         if (!(event.getEntity() instanceof Fireball)) return;
 
         ProjectileSource projectileSource = ((Fireball) event.getEntity()).getShooter();
+        if (projectileSource instanceof Ghast && BedWars.nms.isDespawnable((Entity) projectileSource)) {
+            Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) projectileSource).getUniqueId());
+            if (despawnable == null || despawnable.getTeam() == null || despawnable.getTeam().getArena() == null) return;
+            if (despawnable.getTeam().getArena().getStatus() != GameState.playing) return;
+            event.blockList().removeIf(block -> explosionProofMaterials.contains(block.getType().toString()));
+            return;
+        }
         if (!(projectileSource instanceof Player)) return;
 
         Player source = (Player) projectileSource;
@@ -247,6 +278,15 @@ public class FireballListener implements Listener {
 
         Player player = (Player) e.getEntity();
         if (!Arena.isInArena(player))  return;
+        ProjectileSource shooter = ((Fireball) e.getDamager()).getShooter();
+        if (shooter instanceof Ghast && BedWars.nms.isDespawnable((Entity) shooter)) {
+            Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) shooter).getUniqueId());
+            IArena arena = Arena.getArenaByPlayer(player);
+            if (despawnable != null && arena != null && arena.getTeam(player) == despawnable.getTeam()) {
+                e.setCancelled(true);
+            }
+            return;
+        }
         e.setCancelled(true);
     }
 
@@ -257,6 +297,10 @@ public class FireballListener implements Listener {
         Fireball fireball = (Fireball) e.getEntity();
         ProjectileSource shooter = fireball.getShooter();
 
+        if (shooter instanceof Ghast && BedWars.nms.isDespawnable((Entity) shooter)) {
+            e.setFire(fireballMakeFire);
+            return;
+        }
         if (!(shooter instanceof Player) || !Arena.isInArena((Player) shooter))  return;
 
         e.setFire(fireballMakeFire);

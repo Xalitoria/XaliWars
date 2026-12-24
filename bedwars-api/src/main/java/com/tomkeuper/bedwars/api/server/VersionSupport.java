@@ -219,6 +219,25 @@ public abstract class VersionSupport {
     public abstract void spawnIronGolem(Location loc, ITeam team, double speed, double health, int despawn, int pathFindingTicks);
 
     /**
+     * Spawn a ghast for a team
+     */
+    public void spawnGhast(Location loc, ITeam team, double speed, double health, int despawn, int pathFindingTicks) {
+    }
+
+    /**
+     * Spawn a creeper for a team
+     */
+    public void spawnCreeper(Location loc, ITeam team, double speed, double health, int despawn, int pathFindingTicks) {
+    }
+
+    /**
+     * Launch a throwable spawn egg projectile rendered with the given item icon.
+     */
+    public Snowball launchThrowableSpawnEgg(Player player, ItemStack eggItem) {
+        return player.launchProjectile(Snowball.class);
+    }
+
+    /**
      * Is despawnable entity
      */
     public boolean isDespawnable(Entity e) {

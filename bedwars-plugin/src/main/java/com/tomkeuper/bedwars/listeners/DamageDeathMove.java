@@ -338,14 +338,46 @@ public class DamageDeathMove implements Listener {
                 } else if (e.getDamager() instanceof Projectile) {
                     ProjectileSource shooter = ((Projectile) e.getDamager()).getShooter();
                     if (shooter instanceof Player) damager = (Player) shooter;
-                    else return;
+                    else if (shooter instanceof Ghast && BedWars.nms.isDespawnable((Entity) shooter)) {
+                        Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) shooter).getUniqueId());
+                        if (despawnable != null && a.getTeam(p) == despawnable.getTeam()) {
+                            e.setCancelled(true);
+                            return;
+                        }
+                        LastHit lh = LastHit.getLastHit(p);
+                        if (lh != null) {
+                            lh.setDamager((Entity) shooter);
+                            lh.setTime(System.currentTimeMillis());
+                        } else new LastHit(p, (Entity) shooter, System.currentTimeMillis());
+
+                        if (a.getShowTime().containsKey(p) && BedWars.shop.getBoolean(ConfigPath.SHOP_SPECIAL_GHAST_REMOVES_INVISIBILITY)) {
+                            Bukkit.getScheduler().runTask(plugin, () -> {
+                                for (Player on : a.getWorld().getPlayers()) {
+                                    BedWars.nms.showArmor(p, on);
+                                }
+                                a.getShowTime().remove(p);
+                                p.removePotionEffect(PotionEffectType.INVISIBILITY);
+                                ITeam team = a.getTeam(p);
+                                BedWars.plugin.adventure().player(p).sendMessage(ChatFormatting.parseLegacyMini(getMsg(p, Messages.INTERACT_INVISIBILITY_REMOVED_DAMGE_TAKEN)));
+                                Bukkit.getPluginManager().callEvent(new PlayerInvisibilityPotionEvent(PlayerInvisibilityPotionEvent.Type.REMOVED, team, p, a));
+                            });
+                        }
+                        return;
+                    } else return;
                 } else if (e.getDamager() instanceof TNTPrimed) {
                     TNTPrimed tnt = (TNTPrimed) e.getDamager();
                     if (tnt.getSource() instanceof Player) {
                         damager = (Player) tnt.getSource();
                     } else return;
-                } else if (e.getDamager() instanceof Silverfish || e.getDamager() instanceof IronGolem) {
-                    // Handle silverfish/golem LastHit tracking
+                } else if (e.getDamager() instanceof Silverfish || e.getDamager() instanceof IronGolem || e.getDamager() instanceof Creeper) {
+                    if (e.getDamager() instanceof Creeper && BedWars.nms.isDespawnable(e.getDamager())) {
+                        Despawnable despawnable = BedWars.nms.getDespawnablesList().get(e.getDamager().getUniqueId());
+                        if (despawnable != null && a.getTeam(p) == despawnable.getTeam()) {
+                            e.setCancelled(true);
+                            return;
+                        }
+                    }
+                    // Handle silverfish/golem/creeper LastHit tracking
                     LastHit lh = LastHit.getLastHit(p);
                     if (lh != null) {
                         lh.setDamager(e.getDamager());
@@ -355,7 +387,8 @@ public class DamageDeathMove implements Listener {
                     // Handle invisibility removal
                     if (a.getShowTime().containsKey(p)) {
                         boolean shouldRemove = (e.getDamager() instanceof Silverfish && BedWars.shop.getBoolean(ConfigPath.SHOP_SPECIAL_SILVERFISH_REMOVES_INVISIBILITY)) ||
-                                (e.getDamager() instanceof IronGolem && BedWars.shop.getBoolean(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_REMOVES_INVISIBILITY));
+                                (e.getDamager() instanceof IronGolem && BedWars.shop.getBoolean(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_REMOVES_INVISIBILITY)) ||
+                                (e.getDamager() instanceof Creeper && BedWars.shop.getBoolean(ConfigPath.SHOP_SPECIAL_CREEPER_REMOVES_INVISIBILITY));
 
                         if (shouldRemove) {
                             Bukkit.getScheduler().runTask(plugin, () -> {
@@ -495,41 +528,69 @@ public class DamageDeathMove implements Listener {
                     damageEvent.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
                 // Reset killer for explosion deaths - only attribute if within time window
                 killer = null;
+                boolean killedByDespawnable = false;
                 if (lh != null) {
                     if (lh.getTime() >= System.currentTimeMillis() - 15000) {
                         if (lh.getDamager() instanceof Player) killer = (Player) lh.getDamager();
+                        else if (BedWars.nms.isDespawnable(lh.getDamager())) {
+                            Despawnable d = BedWars.nms.getDespawnablesList().get(lh.getDamager().getUniqueId());
+                            if (d != null && (d.getEntity().getType() == EntityType.GHAST || d.getEntity().getType() == EntityType.CREEPER)) {
+                                killersTeam = d.getTeam();
+                                message = d.getEntity().getType() == EntityType.CREEPER
+                                        ? (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_CREEPER_FINAL_KILL : Messages.PLAYER_DIE_CREEPER_REGULAR)
+                                        : (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_GHAST_FINAL_KILL : Messages.PLAYER_DIE_GHAST_REGULAR);
+                                cause = victimsTeamBedDestroyed ? d.getDeathFinalCause() : d.getDeathRegularCause();
+                                killedByDespawnable = true;
+                            }
+                        }
                         if (killer != null && killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                     }
                 } else if (bedDestroyer != null) {
                     killer = bedDestroyer;
                     if (killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                 }
-                if (killer == null) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_REGULAR;
-                else {
-                    if (killer != victim) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITH_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITH_SOURCE_REGULAR_KILL;
-                    else message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_REGULAR;
+                if (!killedByDespawnable) {
+                    if (killer == null) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_REGULAR;
+                    else {
+                        if (killer != victim) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITH_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITH_SOURCE_REGULAR_KILL;
+                        else message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_FINAL_KILL : Messages.PLAYER_DIE_EXPLOSION_WITHOUT_SOURCE_REGULAR;
+                    }
+                    cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.EXPLOSION_FINAL_KILL : PlayerKillEvent.PlayerKillCause.EXPLOSION;
                 }
-                cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.EXPLOSION_FINAL_KILL : PlayerKillEvent.PlayerKillCause.EXPLOSION;
 
             } else if (damageEvent.getCause() == EntityDamageEvent.DamageCause.VOID ||
                     damageEvent.getCause() == EntityDamageEvent.DamageCause.CUSTOM) {
                 // Reset killer for void deaths - only attribute if within time window
                 killer = null;
+                boolean killedByDespawnable = false;
                 if (lh != null) {
                     if (lh.getTime() >= System.currentTimeMillis() - 15000) {
                         if (lh.getDamager() instanceof Player) killer = (Player) lh.getDamager();
+                        else if (BedWars.nms.isDespawnable(lh.getDamager())) {
+                            Despawnable d = BedWars.nms.getDespawnablesList().get(lh.getDamager().getUniqueId());
+                            if (d != null && (d.getEntity().getType() == EntityType.GHAST || d.getEntity().getType() == EntityType.CREEPER)) {
+                                killersTeam = d.getTeam();
+                                message = d.getEntity().getType() == EntityType.CREEPER
+                                        ? (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_CREEPER_FINAL_KILL : Messages.PLAYER_DIE_CREEPER_REGULAR)
+                                        : (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_GHAST_FINAL_KILL : Messages.PLAYER_DIE_GHAST_REGULAR);
+                                cause = victimsTeamBedDestroyed ? d.getDeathFinalCause() : d.getDeathRegularCause();
+                                killedByDespawnable = true;
+                            }
+                        }
                         if (killer != null && killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                     }
                 } else if (bedDestroyer != null) {
                     killer = bedDestroyer;
                     if (killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                 }
-                if (killer == null) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_VOID_FALL_FINAL_KILL : Messages.PLAYER_DIE_VOID_FALL_REGULAR_KILL;
-                else {
-                    if (killer != victim) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_KNOCKED_IN_VOID_FINAL_KILL : Messages.PLAYER_DIE_KNOCKED_IN_VOID_REGULAR_KILL;
-                    else  message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_VOID_FALL_FINAL_KILL : Messages.PLAYER_DIE_VOID_FALL_REGULAR_KILL;
+                if (!killedByDespawnable) {
+                    if (killer == null) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_VOID_FALL_FINAL_KILL : Messages.PLAYER_DIE_VOID_FALL_REGULAR_KILL;
+                    else {
+                        if (killer != victim) message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_KNOCKED_IN_VOID_FINAL_KILL : Messages.PLAYER_DIE_KNOCKED_IN_VOID_REGULAR_KILL;
+                        else  message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_VOID_FALL_FINAL_KILL : Messages.PLAYER_DIE_VOID_FALL_REGULAR_KILL;
+                    }
+                    cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.VOID_FINAL_KILL : PlayerKillEvent.PlayerKillCause.VOID;
                 }
-                cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.VOID_FINAL_KILL : PlayerKillEvent.PlayerKillCause.VOID;
             } else if (damageEvent.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
                 if (killer == null) {
                     if (lh != null) {
@@ -537,7 +598,13 @@ public class DamageDeathMove implements Listener {
                             if (BedWars.nms.isDespawnable(lh.getDamager())) {
                                 Despawnable d = BedWars.nms.getDespawnablesList().get(lh.getDamager().getUniqueId());
                                 killersTeam = d.getTeam();
-                                message = d.getEntity().getType() == EntityType.IRON_GOLEM ? victimsTeamBedDestroyed ? Messages.PLAYER_DIE_IRON_GOLEM_FINAL_KILL : Messages.PLAYER_DIE_IRON_GOLEM_REGULAR : victimsTeamBedDestroyed ? Messages.PLAYER_DIE_DEBUG_FINAL_KILL : Messages.PLAYER_DIE_DEBUG_REGULAR;
+                                message = d.getEntity().getType() == EntityType.IRON_GOLEM
+                                        ? (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_IRON_GOLEM_FINAL_KILL : Messages.PLAYER_DIE_IRON_GOLEM_REGULAR)
+                                        : d.getEntity().getType() == EntityType.GHAST
+                                        ? (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_GHAST_FINAL_KILL : Messages.PLAYER_DIE_GHAST_REGULAR)
+                                        : d.getEntity().getType() == EntityType.CREEPER
+                                        ? (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_CREEPER_FINAL_KILL : Messages.PLAYER_DIE_CREEPER_REGULAR)
+                                        : (victimsTeamBedDestroyed ? Messages.PLAYER_DIE_DEBUG_FINAL_KILL : Messages.PLAYER_DIE_DEBUG_REGULAR);
                                 cause = victimsTeamBedDestroyed ? d.getDeathFinalCause() : d.getDeathRegularCause();
                             }
                         }
@@ -550,6 +617,13 @@ public class DamageDeathMove implements Listener {
                 if (killer != null) {
                     message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_SHOOT_FINAL_KILL : Messages.PLAYER_DIE_SHOOT_REGULAR;
                     cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.PLAYER_SHOOT_FINAL_KILL : PlayerKillEvent.PlayerKillCause.PLAYER_SHOOT;
+                } else if (lh != null && lh.getTime() >= System.currentTimeMillis() - 15000 && BedWars.nms.isDespawnable(lh.getDamager())) {
+                    Despawnable d = BedWars.nms.getDespawnablesList().get(lh.getDamager().getUniqueId());
+                    if (d != null && d.getEntity().getType() == EntityType.GHAST) {
+                        killersTeam = d.getTeam();
+                        message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_GHAST_FINAL_KILL : Messages.PLAYER_DIE_GHAST_REGULAR;
+                        cause = victimsTeamBedDestroyed ? d.getDeathFinalCause() : d.getDeathRegularCause();
+                    }
                 }
             } else if (damageEvent.getCause() == EntityDamageEvent.DamageCause.FALL) {
                 if (lh != null) {
@@ -796,9 +870,15 @@ public class DamageDeathMove implements Listener {
             if (a != null) {
                 if (!a.isPlayer((Player) proj.getShooter())) return;
                 String utility = "";
-                if (proj instanceof Snowball) utility = "silverfish";
+                if (proj instanceof Snowball) {
+                    utility = proj.hasMetadata("bw_creeper_egg") ? "creeper" : "silverfish";
+                }
                 if (!utility.isEmpty()) {
-                    spawnUtility(utility, proj.getLocation(), a.getTeam((Player) proj.getShooter()), (Player) proj.getShooter());
+                    Location spawnLoc = proj.getLocation().clone();
+                    if (spawnLoc.getBlock().getType().isSolid()) {
+                        spawnLoc.add(0, 1, 0);
+                    }
+                    spawnUtility(utility, spawnLoc, a.getTeam((Player) proj.getShooter()), (Player) proj.getShooter());
                 }
             }
         }
@@ -818,7 +898,8 @@ public class DamageDeathMove implements Listener {
     @EventHandler
     public void onEntityDeath(EntityDeathEvent e) {
         if (Arena.getArenaByIdentifier(e.getEntity().getLocation().getWorld().getName()) != null) {
-            if (e.getEntityType() == EntityType.IRON_GOLEM || e.getEntityType() == EntityType.SILVERFISH) {
+            if (e.getEntityType() == EntityType.IRON_GOLEM || e.getEntityType() == EntityType.SILVERFISH
+                    || e.getEntityType() == EntityType.GHAST || e.getEntityType() == EntityType.CREEPER) {
                 BedWars.debug("Clearing Drops");
                 e.getDrops().clear();
                 e.setDroppedExp(0);
@@ -849,6 +930,18 @@ public class DamageDeathMove implements Listener {
                     BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_SILVERFISH_DESPAWN),
                     BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_SILVERFISH_DAMAGE),
                     BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_SILVERFISH_PATH_FINDING_TICKS)
+            );
+            if (t != null && t.getArena() != null) {
+                Bukkit.getPluginManager().callEvent(new com.tomkeuper.bedwars.api.events.player.PlayerBedBugSpawnEvent(p, t, t.getArena()));
+            }
+        } else if ("creeper".equalsIgnoreCase(s)) {
+            BedWars.nms.spawnCreeper(
+                    loc,
+                    t,
+                    BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_CREEPER_SPEED),
+                    BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_CREEPER_HEALTH),
+                    BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_CREEPER_DESPAWN),
+                    BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_CREEPER_PATH_FINDING_TICKS)
             );
         }
     }

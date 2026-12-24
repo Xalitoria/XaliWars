@@ -22,5 +22,7 @@ package com.tomkeuper.bedwars.support.version.v26_1.despawnable;
 
 public enum DespawnableType {
     IRON_GOLEM,
-    SILVERFISH
+    SILVERFISH,
+    GHAST,
+    CREEPER
 }

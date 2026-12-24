@@ -24,18 +24,21 @@ import com.tomkeuper.bedwars.BedWars;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.team.ITeam;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
-import com.tomkeuper.bedwars.api.events.player.PlayerBedBugSpawnEvent;
 import com.tomkeuper.bedwars.api.events.player.PlayerDreamDefenderSpawnEvent;
 import com.tomkeuper.bedwars.arena.Arena;
 import com.tomkeuper.bedwars.arena.Misc;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Snowball;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.Set;
 
@@ -43,7 +46,9 @@ public class SpecialsListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onSpecialInteract(PlayerInteractEvent e) {
-        if (e.isCancelled()) return;
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (e.useItemInHand() == Event.Result.DENY) return;
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.isCancelled()) return;
         Player p = e.getPlayer();
         ItemStack i = e.getItem();
         if (i == null) return;
@@ -57,26 +62,14 @@ public class SpecialsListener implements Listener {
                 if (i.getType() == Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_SILVERFISH_MATERIAL))
                         && BedWars.nms.itemStackDataCompare(i, (short) BedWars.shop.getYml().getInt(ConfigPath.SHOP_SPECIAL_SILVERFISH_DATA))) {
                     e.setCancelled(true);
-                    ITeam playerTeam = a.getTeam(p);
-                    PlayerBedBugSpawnEvent event = new PlayerBedBugSpawnEvent(p, playerTeam, a);
-                    BedWars.nms.spawnSilverfish(
-                            p.getTargetBlock((Set<Material>) null, 5).getLocation().add(0, 1, 0),
-                            playerTeam,
-                            BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_SILVERFISH_SPEED),
-                            BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_SILVERFISH_HEALTH),
-                            BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_SILVERFISH_DESPAWN),
-                            BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_SILVERFISH_DAMAGE),
-                            BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_SILVERFISH_PATH_FINDING_TICKS)
-                    );
-                    Bukkit.getPluginManager().callEvent(event);
-                    if (!BedWars.nms.isProjectile(i)) {
-                        BedWars.nms.minusAmount(p, i, 1);
-                        p.updateInventory();
-                    }
+                    Snowball proj = BedWars.nms.launchThrowableSpawnEgg(p, i);
+                    proj.setMetadata("bw_silverfish_egg", new FixedMetadataValue(BedWars.plugin, true));
+                    BedWars.nms.minusAmount(p, i, 1);
+                    p.updateInventory();
                 }
             }
         }
-        if (BedWars.shop.getYml().getBoolean(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_ENABLE)) {
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && BedWars.shop.getYml().getBoolean(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_ENABLE)) {
             if (!Misc.isProjectile(Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_MATERIAL)))) {
                 if (i.getType() == Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_MATERIAL))
                         && BedWars.nms.itemStackDataCompare(i, (short) BedWars.shop.getYml().getInt(ConfigPath.SHOP_SPECIAL_IRON_GOLEM_DATA))) {
@@ -97,6 +90,37 @@ public class SpecialsListener implements Listener {
                         p.updateInventory();
                     }
                 }
+            }
+        }
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && BedWars.shop.getYml().getBoolean(ConfigPath.SHOP_SPECIAL_GHAST_ENABLE)) {
+            if (!Misc.isProjectile(Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL)))) {
+                if (i.getType() == Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL))
+                        && BedWars.nms.itemStackDataCompare(i, (short) BedWars.shop.getYml().getInt(ConfigPath.SHOP_SPECIAL_GHAST_DATA))) {
+                    e.setCancelled(true);
+                    ITeam playerTeam = a.getTeam(p);
+                    BedWars.nms.spawnGhast(
+                            p.getTargetBlock((Set<Material>) null, 5).getLocation().add(0, 1, 0),
+                            playerTeam,
+                            BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_GHAST_SPEED),
+                            BedWars.shop.getYml().getDouble(ConfigPath.SHOP_SPECIAL_GHAST_HEALTH),
+                            BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN),
+                            BedWars.shop.getInt(ConfigPath.SHOP_SPECIAL_GHAST_PATH_FINDING_TICKS)
+                    );
+                    if (!BedWars.nms.isProjectile(i)) {
+                        BedWars.nms.minusAmount(p, i, 1);
+                        p.updateInventory();
+                    }
+                }
+            }
+        }
+        if (BedWars.shop.getYml().getBoolean(ConfigPath.SHOP_SPECIAL_CREEPER_ENABLE)) {
+            if (i.getType() == Material.valueOf(BedWars.shop.getYml().getString(ConfigPath.SHOP_SPECIAL_CREEPER_MATERIAL))
+                    && BedWars.nms.itemStackDataCompare(i, (short) BedWars.shop.getYml().getInt(ConfigPath.SHOP_SPECIAL_CREEPER_DATA))) {
+                e.setCancelled(true);
+                Snowball proj = BedWars.nms.launchThrowableSpawnEgg(p, i);
+                proj.setMetadata("bw_creeper_egg", new FixedMetadataValue(BedWars.plugin, true));
+                BedWars.nms.minusAmount(p, i, 1);
+                p.updateInventory();
             }
         }
     }

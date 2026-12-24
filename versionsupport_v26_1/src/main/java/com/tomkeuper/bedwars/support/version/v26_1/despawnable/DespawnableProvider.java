@@ -102,8 +102,22 @@ public abstract class DespawnableProvider<T> {
 
         var entity = ((Mob)((CraftEntity)bukkitEntity).getHandle());
 
-        Objects.requireNonNull(entity.getAttributes().getInstance(Attributes.MAX_HEALTH)).setBaseValue(attr.health());
-        Objects.requireNonNull(entity.getAttributes().getInstance(Attributes.MOVEMENT_SPEED)).setBaseValue(attr.speed());
-        Objects.requireNonNull(entity.getAttributes().getInstance(Attributes.ATTACK_DAMAGE)).setBaseValue(attr.damage());
+        var maxHealth = entity.getAttributes().getInstance(Attributes.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(attr.health());
+            bukkitEntity.setHealth(attr.health());
+        }
+        var movementSpeed = entity.getAttributes().getInstance(Attributes.MOVEMENT_SPEED);
+        if (movementSpeed != null) {
+            movementSpeed.setBaseValue(attr.speed());
+        }
+        var flyingSpeed = entity.getAttributes().getInstance(Attributes.FLYING_SPEED);
+        if (flyingSpeed != null) {
+            flyingSpeed.setBaseValue(attr.speed());
+        }
+        var attackDamage = entity.getAttributes().getInstance(Attributes.ATTACK_DAMAGE);
+        if (attackDamage != null) {
+            attackDamage.setBaseValue(attr.damage());
+        }
     }
 }

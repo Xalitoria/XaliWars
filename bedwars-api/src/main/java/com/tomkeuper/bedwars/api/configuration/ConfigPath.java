@@ -337,6 +337,24 @@ public class ConfigPath {
     public static final String SHOP_SPECIAL_IRON_GOLEM_SPEED = SHOP_SPECIALS_PATH + ".iron-golem.speed";
     public static final String SHOP_SPECIAL_IRON_GOLEM_PATH_FINDING_TICKS = SHOP_SPECIALS_PATH + ".iron-golem.path-finding-ticks";
 
+    public static final String SHOP_SPECIAL_GHAST_ENABLE = SHOP_SPECIALS_PATH + ".ghast.enable";
+    public static final String SHOP_SPECIAL_GHAST_REMOVES_INVISIBILITY = SHOP_SPECIALS_PATH + ".ghast.remove-invisibility-on-attack";
+    public static final String SHOP_SPECIAL_GHAST_MATERIAL = SHOP_SPECIALS_PATH + ".ghast.material";
+    public static final String SHOP_SPECIAL_GHAST_DATA = SHOP_SPECIALS_PATH + ".ghast.data";
+    public static final String SHOP_SPECIAL_GHAST_HEALTH = SHOP_SPECIALS_PATH + ".ghast.health";
+    public static final String SHOP_SPECIAL_GHAST_DESPAWN = SHOP_SPECIALS_PATH + ".ghast.despawn";
+    public static final String SHOP_SPECIAL_GHAST_SPEED = SHOP_SPECIALS_PATH + ".ghast.speed";
+    public static final String SHOP_SPECIAL_GHAST_PATH_FINDING_TICKS = SHOP_SPECIALS_PATH + ".ghast.path-finding-ticks";
+
+    public static final String SHOP_SPECIAL_CREEPER_ENABLE = SHOP_SPECIALS_PATH + ".creeper.enable";
+    public static final String SHOP_SPECIAL_CREEPER_REMOVES_INVISIBILITY = SHOP_SPECIALS_PATH + ".creeper.remove-invisibility-on-attack";
+    public static final String SHOP_SPECIAL_CREEPER_MATERIAL = SHOP_SPECIALS_PATH + ".creeper.material";
+    public static final String SHOP_SPECIAL_CREEPER_DATA = SHOP_SPECIALS_PATH + ".creeper.data";
+    public static final String SHOP_SPECIAL_CREEPER_HEALTH = SHOP_SPECIALS_PATH + ".creeper.health";
+    public static final String SHOP_SPECIAL_CREEPER_DESPAWN = SHOP_SPECIALS_PATH + ".creeper.despawn";
+    public static final String SHOP_SPECIAL_CREEPER_SPEED = SHOP_SPECIALS_PATH + ".creeper.speed";
+    public static final String SHOP_SPECIAL_CREEPER_PATH_FINDING_TICKS = SHOP_SPECIALS_PATH + ".creeper.path-finding-ticks";
+
     public static final String SHOP_SETTINGS_QUICK_BUY_CATEGORY_PATH = SHOP_SETTINGS_PATH + ".quick-buy-category";
     public static final String SHOP_SETTINGS_QUICK_BUY_BUTTON_MATERIAL = SHOP_SETTINGS_QUICK_BUY_CATEGORY_PATH + ".material";
     public static final String SHOP_SETTINGS_QUICK_BUY_BUTTON_AMOUNT = SHOP_SETTINGS_QUICK_BUY_CATEGORY_PATH + ".amount";

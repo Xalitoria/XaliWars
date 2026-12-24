@@ -282,6 +282,10 @@ public class English extends Language {
         yml.addDefault(Messages.PLAYER_DIE_DEBUG_FINAL_KILL, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7BedBug! &b&lFINAL KILL!");
         yml.addDefault(Messages.PLAYER_DIE_IRON_GOLEM_REGULAR, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Iron Golem!");
         yml.addDefault(Messages.PLAYER_DIE_IRON_GOLEM_FINAL_KILL, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Iron Golem! &b&lFINAL KILL!");
+        yml.addDefault(Messages.PLAYER_DIE_GHAST_REGULAR, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast!");
+        yml.addDefault(Messages.PLAYER_DIE_GHAST_FINAL_KILL, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast! &b&lFINAL KILL!");
+        yml.addDefault(Messages.PLAYER_DIE_CREEPER_REGULAR, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper!");
+        yml.addDefault(Messages.PLAYER_DIE_CREEPER_FINAL_KILL, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper! &b&lFINAL KILL!");
         yml.addDefault(Messages.PLAYER_DIE_REWARD_DIAMOND, "%bw_lang_prefix%&b+%bw_amount% %bw_meaning%");
         yml.addDefault(Messages.PLAYER_DIE_REWARD_EMERALD, "%bw_lang_prefix%&a+%bw_amount% %bw_meaning%");
         yml.addDefault(Messages.PLAYER_DIE_REWARD_IRON, "%bw_lang_prefix%&f+%bw_amount% %bw_meaning%");
@@ -402,6 +406,8 @@ public class English extends Language {
         yml.addDefault(Messages.SHOP_ALREADY_HIGHER_TIER, "%bw_lang_prefix%&cYou already have a higher tier item.");
         yml.addDefault(Messages.SHOP_UTILITY_NPC_SILVERFISH_NAME, "%bw_team_color%&l%bw_team_name% &r%bw_team_color%Silverfish");
         yml.addDefault(Messages.SHOP_UTILITY_NPC_IRON_GOLEM_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
+        yml.addDefault(Messages.SHOP_UTILITY_NPC_GHAST_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
+        yml.addDefault(Messages.SHOP_UTILITY_NPC_CREEPER_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
         yml.addDefault(Messages.SHOP_SEPARATOR_NAME, "&8⇧ Categories");
         yml.addDefault(Messages.SHOP_SEPARATOR_LORE, Collections.singletonList("&8⇩ Items"));
         yml.addDefault(Messages.SHOP_QUICK_BUY_NAME, "&bQuick Buy");
@@ -486,7 +492,7 @@ public class English extends Language {
 
         addContentMessages(yml, "golden-apple", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Golden Apple", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Well-rounded healing.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "bedbug", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%BedBug", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Spawns silverfish where the",
-                "&7snowball lands to distract your", "&7enemies. Lasts 15 seconds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+                "&7spawn egg lands to distract your", "&7enemies. Lasts 15 seconds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "dream-defender", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Dream Defender", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Iron Golem to help defend your",
                 "&7base. Lasts 4 minutes.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "fireball", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Fireball", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click to launch! Great to",
@@ -507,6 +513,8 @@ public class English extends Language {
         addContentMessages(yml, "wind-charge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Wind Charge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "portable-team-chest", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Portable Team Chest", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click anywhere to access", "&7your team's shared base chest.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "empty-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Empty Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "ghast", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ghast", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 4 minutes.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "creeper-egg", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Creeper Egg", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw like a snowball to spawn", "&7a TNT-power Creeper that hunts", "&7enemies or nearby enemy beds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         //
         yml.addDefault(Messages.MEANING_NO_TRAP, "No trap!");

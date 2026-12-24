@@ -38,6 +38,8 @@ public class DespawnableFactory {
         this.versionSupport = versionSupport;
         providers.add(new TeamIronGolem());
         providers.add(new TeamSilverfish());
+        providers.add(new TeamGhast());
+        providers.add(new TeamCreeper());
     }
 
     public LivingEntity spawn(@NotNull DespawnableAttributes attr, @NotNull Location location, @NotNull ITeam team, int pathFindingTicks){
