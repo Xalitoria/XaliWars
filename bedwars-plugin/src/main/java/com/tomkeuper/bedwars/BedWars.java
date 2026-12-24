@@ -657,7 +657,7 @@ public class BedWars extends JavaPlugin {
         if (config.getBoolean(ConfigPath.GENERAL_CONFIGURATION_ENABLE_HALLOWEEN)) HalloweenSpecial.init();
 
         // Resource Chest
-        if (config.getBoolean(ConfigPath.GENERAL_CONFIGURATION_RESOURCE_CHEST_ENABLED)) ResourceChestFeature.init();
+        ResourceChestFeature.init();
 
         // Register features
         SpoilPlayerTNTFeature.init();

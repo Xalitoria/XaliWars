@@ -181,18 +181,11 @@ public class BedWarsTeam implements ITeam {
         if (players == null) return;
         for (Player p : players) {
             if (p == null) continue;
-            String iso = Language.getPlayerLanguage(p).getIso();
             members.removeIf(player -> player.getUniqueId().equals(p.getUniqueId()));
             members.add(p);
 
             membersCache.removeIf(player -> player.getUniqueId().equals(p.getUniqueId()));
             membersCache.add(p);
-
-            IBedHolo holo = beds.get(iso);
-            if (holo == null) holo = new BedHolo(iso, arena, this);
-            else holo.show(p);
-
-            if (holo.getHologram() != null) holo.getHologram().addPlayer(p);
         }
     }
 
@@ -586,47 +579,35 @@ public class BedWarsTeam implements ITeam {
         }
 
         public void create() {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
-            // Note: Getting location after retrieving the block will make sure the hologram location will always be relative to the block instead of the actual config entry.
-            h = BedWars.hologramManager.createHologram(team.getMembers(), getBed().getBlock().getLocation().clone().add(0.5, -0.3, 0.5), "");
-            line = h.getLine(0);
-
-            Language lang = Language.getLang(iso);
-            if (line == null) return;
-            if (isBedDestroyed()) {
-                line.setText(lang.m(Messages.BED_HOLOGRAM_DESTROYED));
-                bedDestroyed = true;
-            } else line.setText(lang.m(Messages.BED_HOLOGRAM_DEFEND));
-            beds.put(iso, this);
+            // Bed holograms ("Defend your bed!" / "Your bed was destroyed!") disabled
         }
 
         public void hide() {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
+            if (line == null) return;
             hidden = true;
             line.remove();
         }
 
         @Override
         public void hide(Player player) {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
+            if (line == null) return;
             hidden = true;
             line.remove(player);
         }
 
         public void destroy() {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
-            h.remove();
+            if (h != null) h.remove();
             beds.remove(iso);
         }
 
         @Override
         public void remove(Player player) {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
+            if (h == null) return;
             h.removePlayer(player);
         }
 
         public void show() {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
+            if (line == null) return;
             hidden = false;
             line.reveal();
 
@@ -637,7 +618,7 @@ public class BedWarsTeam implements ITeam {
 
         @Override
         public void show(Player player) {
-            if (!arena.getConfig().getBoolean(ConfigPath.ARENA_USE_BED_HOLO)) return;
+            if (line == null) return;
             hidden = false;
             line.reveal(player);
 
@@ -648,12 +629,12 @@ public class BedWarsTeam implements ITeam {
 
         @Override
         public void update() {
-            h.update();
+            if (h != null) h.update();
         }
 
         @Override
         public void update(Player player) {
-            h.update(player);
+            if (h != null) h.update(player);
         }
 
         public IHologram getHologram() {

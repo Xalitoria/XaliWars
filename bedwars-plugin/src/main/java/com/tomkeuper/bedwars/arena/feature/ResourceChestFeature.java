@@ -25,11 +25,7 @@ import com.tomkeuper.bedwars.api.arena.GameState;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.arena.team.ITeam;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
-import com.tomkeuper.bedwars.api.events.gameplay.GameStateChangeEvent;
 import com.tomkeuper.bedwars.api.events.player.PlayerItemDepositEvent;
-import com.tomkeuper.bedwars.api.events.player.PlayerJoinArenaEvent;
-import com.tomkeuper.bedwars.api.events.player.PlayerLeaveArenaEvent;
-import com.tomkeuper.bedwars.api.events.player.PlayerReJoinEvent;
 import com.tomkeuper.bedwars.api.language.Language;
 import com.tomkeuper.bedwars.api.language.Messages;
 import com.tomkeuper.bedwars.arena.Arena;
@@ -48,31 +44,53 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class ResourceChestFeature implements Listener {
 
     private static ResourceChestFeature instance;
 
-    private final Set<Material> blocked;
-
     private ResourceChestFeature() {
-        this.blocked = BedWars.config.getYml()
-                .getStringList(ConfigPath.GENERAL_CONFIGURATION_RESOURCE_CHEST_BLOCKED)
-                .stream()
-                .map(String::toUpperCase)
-                .map(Material::valueOf)
-                .collect(Collectors.toSet());
-
+        Language.saveIfNotExists(Messages.INTERACT_CHEST_DEPOSIT, "&aDeposited %bw_color%%bw_amount% %bw_currency% &ainto the %bw_chest%! &7(Total: %bw_color%%bw_total%&7)");
         Bukkit.getPluginManager().registerEvents(this, BedWars.plugin);
     }
 
     public static void init() {
-        if (BedWars.config.getBoolean(ConfigPath.GENERAL_CONFIGURATION_RESOURCE_CHEST_ENABLED)
-                && instance == null) {
+        if (instance == null) {
             instance = new ResourceChestFeature();
         }
+    }
+
+    private static boolean isDepositResource(Material type) {
+        return type == Material.IRON_INGOT
+                || type == Material.GOLD_INGOT
+                || type == Material.DIAMOND
+                || type == Material.EMERALD;
+    }
+
+    private static int countMaterial(Inventory inventory, Material type) {
+        int total = 0;
+        for (ItemStack item : inventory.getContents()) {
+            if (item != null && item.getType() == type) {
+                total += item.getAmount();
+            }
+        }
+        return total;
+    }
+
+    private static String getCurrencyColor(Material type) {
+        if (type == Material.IRON_INGOT) return "&f";
+        if (type == Material.GOLD_INGOT) return "&6";
+        if (type == Material.DIAMOND) return "&b";
+        if (type == Material.EMERALD) return "&2";
+        return "&f";
+    }
+
+    private static String getCurrencyName(Material type, int amount) {
+        if (type == Material.IRON_INGOT) return "Iron";
+        if (type == Material.GOLD_INGOT) return "Gold";
+        if (type == Material.DIAMOND) return amount == 1 ? "Diamond" : "Diamonds";
+        if (type == Material.EMERALD) return amount == 1 ? "Emerald" : "Emeralds";
+        return type.name();
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -90,21 +108,14 @@ public class ResourceChestFeature implements Listener {
         boolean isEnderChest = block.getType() == Material.ENDER_CHEST;
         if (!isChest && !isEnderChest) return;
 
-        ITeam team = arena.getTeam(e.getPlayer());
+        Player player = e.getPlayer();
+        if (arena.isSpectator(player) || arena.isReSpawning(player)) return;
+        ITeam team = arena.getTeam(player);
         if (team == null) return;
 
-        // get player and the item in hand
-        Player player = e.getPlayer();
+        // only deposit iron, gold, diamond, or emerald in hand
         ItemStack hand = e.getItem();
-        if (hand == null || hand.getType() == Material.AIR) return;
-
-        String customData = BedWars.nms.getCustomData(hand);
-        // skip if item is in the blocked set or is a tool (axe/pickaxe/shears/woodSword)
-        if (blocked.contains(hand.getType())
-                || BedWars.nms.isTool(hand)
-                || (customData != null && customData.equalsIgnoreCase("DEFAULT_ITEM"))) {
-            return;
-        }
+        if (hand == null || !isDepositResource(hand.getType())) return;
 
         // determine which inventory to deposit into
         Inventory inventory;
@@ -135,45 +146,28 @@ public class ResourceChestFeature implements Listener {
             inventory = player.getEnderChest();
         }
 
+        e.setCancelled(true);
+
         PlayerItemDepositEvent event = new PlayerItemDepositEvent(player, arena, hand, inventory, block.getType());
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) return;
 
-        ItemStack snapshot = event.getItem().clone();
+        Material depositedType = event.getItem().getType();
         int inserted = safeDeposit(event.getPlayer(), event.getItem(), event.getTargetInventory());
-        ResourceChestHolograms.feedback(arena, block, snapshot, inserted, inserted <= 0);
 
-        ITeam team2 = arena.getTeam(event.getPlayer());
-        if (team2 == null) return;
-
-        if (event.getItem().getType().name().contains("SWORD")) team2.defaultSword(player, true);
-
-    }
-
-    @EventHandler
-    public void onGameState(GameStateChangeEvent event) {
-        if (event.getNewState() == GameState.playing) {
-            ResourceChestHolograms.start(event.getArena());
-            return;
+        if (inserted > 0) {
+            int total = countMaterial(event.getTargetInventory(), depositedType);
+            String color = getCurrencyColor(depositedType);
+            String currencyName = getCurrencyName(depositedType, inserted);
+            String chestName = isEnderChest ? "Ender Chest" : "Team Chest";
+            String msg = Language.getMsg(player, Messages.INTERACT_CHEST_DEPOSIT)
+                    .replace("%bw_color%", color)
+                    .replace("%bw_amount%", String.valueOf(inserted))
+                    .replace("%bw_currency%", currencyName)
+                    .replace("%bw_chest%", chestName)
+                    .replace("%bw_total%", String.valueOf(total));
+            BedWars.plugin.adventure().player(player).sendMessage(ChatFormatting.parseLegacyMini(msg));
         }
-        ResourceChestHolograms.clear(event.getArena());
-    }
-
-    @EventHandler
-    public void onJoin(PlayerJoinArenaEvent event) {
-        if (event.isCancelled() || event.getArena().getStatus() != GameState.playing) return;
-        Bukkit.getScheduler().runTaskLater(BedWars.plugin, () -> ResourceChestHolograms.addViewer(event.getArena(), event.getPlayer()), 10L);
-    }
-
-    @EventHandler
-    public void onRejoin(PlayerReJoinEvent event) {
-        if (event.isCancelled()) return;
-        Bukkit.getScheduler().runTaskLater(BedWars.plugin, () -> ResourceChestHolograms.addViewer(event.getArena(), event.getPlayer()), 10L);
-    }
-
-    @EventHandler
-    public void onLeave(PlayerLeaveArenaEvent event) {
-        ResourceChestHolograms.removeViewer(event.getArena(), event.getPlayer());
     }
 
     private int safeDeposit(Player player, ItemStack hand, Inventory inventory) {

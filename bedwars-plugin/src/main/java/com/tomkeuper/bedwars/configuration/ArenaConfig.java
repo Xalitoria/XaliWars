@@ -55,7 +55,7 @@ public class ArenaConfig extends ConfigManager {
         yml.addDefault(ConfigPath.ARENA_DISABLE_GENERATOR_FOR_EMPTY_TEAMS, false);
         yml.addDefault(ConfigPath.ARENA_DISABLE_NPCS_FOR_EMPTY_TEAMS, true);
         yml.addDefault(ConfigPath.ARENA_NORMAL_DEATH_DROPS, false);
-        yml.addDefault(ConfigPath.ARENA_USE_BED_HOLO, true);
+        yml.addDefault(ConfigPath.ARENA_USE_BED_HOLO, false);
         yml.addDefault(ConfigPath.ARENA_ALLOW_MAP_BREAK, false);
         yml.addDefault(ConfigPath.ARENA_ALLOW_DRAGON_DESTROY_WHEN_PROTECTED, true);
         yml.addDefault(ConfigPath.ARENA_MAGIC_MILK_TIME, 30);
