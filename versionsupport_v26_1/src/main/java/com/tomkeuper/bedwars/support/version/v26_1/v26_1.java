@@ -801,6 +801,13 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void spawnSmokeParticle(Location location) {
+        if (location == null || location.getWorld() == null) return;
+        location.getWorld().spawnParticle(Particle.SMOKE, location, 5, 0.25, 0.25, 0.25, 0.02);
+        location.getWorld().spawnParticle(Particle.LARGE_SMOKE, location, 1, 0.15, 0.15, 0.15, 0.01);
+    }
+
+    @Override
     public void sendPlayerSpawnPackets(Player respawned, IArena arena) {
         if (respawned == null) return;
         if (arena == null) return;

@@ -590,6 +590,15 @@ public abstract class VersionSupport {
     }
 
     /**
+     * Spawn smoke evaporation particles at a location (used by Ice Bridge melting).
+     */
+    public void spawnSmokeParticle(Location location) {
+        if (location != null && location.getWorld() != null) {
+            location.getWorld().playEffect(location, Effect.SMOKE, 4);
+        }
+    }
+
+    /**
      * This will send the player spawn packet after a player re-spawn.
      * <p>
      * Show the target player to players and spectators in the arena.

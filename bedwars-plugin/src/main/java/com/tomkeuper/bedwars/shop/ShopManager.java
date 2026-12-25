@@ -1039,7 +1039,18 @@ public class ShopManager extends ConfigManager implements IShopManager {
         Language.saveIfNotExists(Messages.PLAYER_DIE_CREEPER_REGULAR, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper!");
         Language.saveIfNotExists(Messages.PLAYER_DIE_CREEPER_FINAL_KILL, "%bw_player_color%%bw_player% &7was blown up by %bw_killer_color%%bw_killer_team_name%'s &7Creeper! &b&lFINAL KILL!");
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ice-bridge", "%bw_color%Ice Bridge",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click on the ground to", "&7extend a Blue Ice bridge!", "&7Melts 3s after being stepped on", "&7or after 30s if unused.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click on the ground to", "&7extend a Blue Ice bridge!", "&7Melts 3s after being stepped on", "&7or after 10s if unused.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        String iceBridgeLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_UTILITY).replace("%content%", "ice-bridge");
+        for (Language lang : Language.getLanguages()) {
+            java.util.List<String> currentLore = lang.getYml().getStringList(iceBridgeLorePath);
+            if (currentLore.contains("&7or after 30s if unused.")) {
+                java.util.List<String> updatedLore = new java.util.ArrayList<>(currentLore.size());
+                for (String line : currentLore) {
+                    updatedLore.add(line.replace("30s if unused.", "10s if unused."));
+                }
+                lang.set(iceBridgeLorePath, updatedLore);
+            }
+        }
     }
 
     private void saveShopItemMessages(String category, String content, String name, java.util.List<String> lore) {

@@ -32,6 +32,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -50,15 +51,21 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Ice Bridge utility item:
- * Right-click on the ground to extend a 30-block-long, 3-block-wide Blue Ice bridge.
- * Melts after 30 seconds if unused, or 3 seconds after being stepped on.
+ * Right-click on the ground to extend a 30-block-long, 3-block-wide Blue Ice bridge
+ * (30s cooldown, plays Blue Ice break sound every 3x3 section).
+ * Melts in a quick smoke-emitting wave starting from the first stepped-on area 3 seconds
+ * after being stepped on, or after 10 seconds if nobody uses it.
  */
 public class IceBridgeFeature implements Listener {
 
@@ -66,9 +73,10 @@ public class IceBridgeFeature implements Listener {
 
     private static final int LENGTH = 30;
     private static final int WIDTH = 3;
-    private static final int COOLDOWN_SECONDS = 10;
-    private static final int LIFETIME_SECONDS = 30;
-    private static final int MELT_DELAY_TICKS = 60; // 3 seconds
+    private static final int COOLDOWN_SECONDS = 30;
+    private static final int LIFETIME_SECONDS = 10;
+    private static final int MELT_DELAY_TICKS = 60; // 3 seconds after first step
+    private static final long MELT_WAVE_TICKS_PER_SLICE = 2L; // semi-quick cascade (~10 blocks/s each direction)
 
     private static final double[][] FOOTPRINT_CORNERS = {
             {0.3, 0.3},
@@ -79,16 +87,29 @@ public class IceBridgeFeature implements Listener {
 
     private static IceBridgeFeature instance;
 
-    private final Map<Block, BridgeBlock> bridge = new HashMap<>();
+    private final List<BridgeInstance> activeBridges = new ArrayList<>();
+    private final Map<Block, BlockRef> blockIndex = new HashMap<>();
     private final Map<UUID, Long> cooldowns = new HashMap<>();
     private final Material bridgeMaterial;
+    private final Sound iceBreakSound;
     private long tick;
 
     private IceBridgeFeature() {
         Material blueIce = Material.matchMaterial("BLUE_ICE");
         this.bridgeMaterial = blueIce != null ? blueIce : Material.PACKED_ICE;
+        this.iceBreakSound = resolveIceBreakSound();
         Bukkit.getPluginManager().registerEvents(this, BedWars.plugin);
         Bukkit.getScheduler().runTaskTimer(BedWars.plugin, this::update, 1L, 1L);
+    }
+
+    private static Sound resolveIceBreakSound() {
+        for (String candidate : new String[]{"BLOCK_GLASS_BREAK", "GLASS"}) {
+            try {
+                return Sound.valueOf(candidate);
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return null;
     }
 
     public static void init() {
@@ -99,10 +120,16 @@ public class IceBridgeFeature implements Listener {
 
     public static void cleanupAll() {
         if (instance == null) return;
-        for (Map.Entry<Block, BridgeBlock> entry : instance.bridge.entrySet()) {
-            instance.clearBlock(entry.getKey(), entry.getValue().arena);
+        for (BridgeInstance b : instance.activeBridges) {
+            for (Set<Block> slice : b.slices.values()) {
+                for (Block block : slice) {
+                    instance.clearBlock(block, b.arena, false);
+                }
+            }
+            b.slices.clear();
         }
-        instance.bridge.clear();
+        instance.activeBridges.clear();
+        instance.blockIndex.clear();
         instance.cooldowns.clear();
     }
 
@@ -169,28 +196,39 @@ public class IceBridgeFeature implements Listener {
         Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
         Vector side = new Vector(-forward.getZ(), 0, forward.getX());
         Location origin = start.clone().subtract(0, 0.5, 0);
+        World world = origin.getWorld();
+        if (world == null) return;
+
         int minY = arena.getConfig().getInt(ConfigPath.ARENA_CONFIGURATION_MIN_BUILD_Y);
         int maxY = arena.getConfig().getInt(ConfigPath.ARENA_CONFIGURATION_MAX_BUILD_Y);
-        long expires = tick + LIFETIME_SECONDS * 20L;
+        BridgeInstance bridgeInstance = new BridgeInstance(arena, tick + LIFETIME_SECONDS * 20L);
+        activeBridges.add(bridgeInstance);
 
         new BukkitRunnable() {
             double distance = 0;
+            int lastSoundSection = -1;
 
             @Override
             public void run() {
                 if (arena.getStatus() != GameState.playing) {
+                    bridgeInstance.buildingFinished = true;
                     cancel();
                     return;
                 }
                 // Half-block steps avoid gaps on diagonals; ~2 blocks per tick
                 for (int step = 0; step < 4; step++, distance += 0.5) {
                     if (distance > LENGTH) {
+                        bridgeInstance.buildingFinished = true;
                         cancel();
                         return;
                     }
+                    int sliceIndex = (int) Math.floor(distance);
+                    int sectionIndex = sliceIndex / 3; // 3x3 sections (width 3 x length 3)
+                    boolean placedInStep = false;
+                    Location stepCenter = origin.clone().add(forward.clone().multiply(distance));
+
                     for (double w = -(WIDTH - 1) / 2.0; w <= (WIDTH - 1) / 2.0; w += 0.5) {
-                        Block block = origin.clone()
-                                .add(forward.clone().multiply(distance))
+                        Block block = stepCenter.clone()
                                 .add(side.clone().multiply(w))
                                 .getBlock();
                         int by = block.getY();
@@ -200,7 +238,16 @@ public class IceBridgeFeature implements Listener {
 
                         block.setType(bridgeMaterial, false);
                         arena.addPlacedBlock(block);
-                        bridge.put(block, new BridgeBlock(arena, expires));
+                        bridgeInstance.addBlock(sliceIndex, block);
+                        blockIndex.put(block, new BlockRef(bridgeInstance, sliceIndex));
+                        placedInStep = true;
+                    }
+
+                    if (placedInStep && sectionIndex != lastSoundSection) {
+                        lastSoundSection = sectionIndex;
+                        if (iceBreakSound != null) {
+                            world.playSound(stepCenter, iceBreakSound, 0.85f, 1.0f);
+                        }
                     }
                 }
             }
@@ -209,10 +256,9 @@ public class IceBridgeFeature implements Listener {
 
     private void update() {
         tick++;
-        if (bridge.isEmpty()) return;
+        if (activeBridges.isEmpty()) return;
 
-        long meltAt = tick + MELT_DELAY_TICKS;
-
+        // Detect first step on any untriggered bridge
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.getGameMode() == GameMode.SPECTATOR) continue;
             IArena arena = Arena.getArenaByPlayer(player);
@@ -230,60 +276,99 @@ public class IceBridgeFeature implements Listener {
                         (int) Math.floor(checkY),
                         (int) Math.floor(loc.getZ() + offset[1])
                 );
-                BridgeBlock entry = bridge.get(under);
-                if (entry != null && meltAt < entry.removeAtTick) {
-                    entry.removeAtTick = meltAt;
+                BlockRef ref = blockIndex.get(under);
+                if (ref != null && !ref.bridge.meltTriggered) {
+                    ref.bridge.triggerMelt(ref.sliceIndex, tick + MELT_DELAY_TICKS);
                 }
             }
         }
 
-        Iterator<Map.Entry<Block, BridgeBlock>> it = bridge.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<Block, BridgeBlock> entry = it.next();
-            if (tick >= entry.getValue().removeAtTick) {
-                clearBlock(entry.getKey(), entry.getValue().arena);
-                it.remove();
+        // Process unused expiration and cascading evaporation waves
+        Iterator<BridgeInstance> bridgeIt = activeBridges.iterator();
+        while (bridgeIt.hasNext()) {
+            BridgeInstance b = bridgeIt.next();
+
+            if (!b.meltTriggered && tick >= b.unusedExpireTick) {
+                b.triggerMelt(b.getFirstSlice(), tick);
+            }
+
+            if (b.meltTriggered && tick >= b.meltStartTick) {
+                int waveRadius = (int) ((tick - b.meltStartTick) / MELT_WAVE_TICKS_PER_SLICE);
+                Iterator<Map.Entry<Integer, Set<Block>>> sliceIt = b.slices.entrySet().iterator();
+                while (sliceIt.hasNext()) {
+                    Map.Entry<Integer, Set<Block>> entry = sliceIt.next();
+                    if (Math.abs(entry.getKey() - b.originSlice) <= waveRadius) {
+                        for (Block block : entry.getValue()) {
+                            blockIndex.remove(block);
+                            clearBlock(block, b.arena, true);
+                        }
+                        sliceIt.remove();
+                    }
+                }
+            }
+
+            if (b.buildingFinished && b.slices.isEmpty()) {
+                bridgeIt.remove();
             }
         }
     }
 
-    private void clearBlock(Block block, IArena arena) {
+    private void clearBlock(Block block, IArena arena, boolean smoke) {
         if (block == null) return;
-        if (block.getType() == bridgeMaterial) {
+        boolean wasIce = block.getType() == bridgeMaterial;
+        if (wasIce) {
             block.setType(Material.AIR, false);
+            if (smoke) {
+                BedWars.nms.spawnSmokeParticle(block.getLocation().add(0.5, 0.5, 0.5));
+            }
         }
         if (arena != null) {
             arena.removePlacedBlock(block);
         }
     }
 
+    private void removeTrackedBlock(Block block) {
+        BlockRef ref = blockIndex.remove(block);
+        if (ref != null) {
+            Set<Block> slice = ref.bridge.slices.get(ref.sliceIndex);
+            if (slice != null) {
+                slice.remove(block);
+                if (slice.isEmpty()) {
+                    ref.bridge.slices.remove(ref.sliceIndex);
+                }
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        BridgeBlock removed = bridge.remove(event.getBlock());
-        if (removed != null) {
+        Block block = event.getBlock();
+        BlockRef ref = blockIndex.get(block);
+        if (ref != null) {
+            removeTrackedBlock(block);
             event.setCancelled(true);
-            clearBlock(event.getBlock(), removed.arena);
+            clearBlock(block, ref.bridge.arena, false);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onExplode(EntityExplodeEvent event) {
         for (Block b : event.blockList()) {
-            bridge.remove(b);
+            removeTrackedBlock(b);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         for (Block b : event.blockList()) {
-            bridge.remove(b);
+            removeTrackedBlock(b);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onExtend(BlockPistonExtendEvent event) {
         for (Block b : event.getBlocks()) {
-            if (bridge.containsKey(b)) {
+            if (blockIndex.containsKey(b)) {
                 event.setCancelled(true);
                 return;
             }
@@ -293,7 +378,7 @@ public class IceBridgeFeature implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onRetract(BlockPistonRetractEvent event) {
         for (Block b : event.getBlocks()) {
-            if (bridge.containsKey(b)) {
+            if (blockIndex.containsKey(b)) {
                 event.setCancelled(true);
                 return;
             }
@@ -304,11 +389,17 @@ public class IceBridgeFeature implements Listener {
     public void onGameStateChange(GameStateChangeEvent event) {
         if (event.getNewState() == GameState.playing) return;
         IArena arena = event.getArena();
-        Iterator<Map.Entry<Block, BridgeBlock>> it = bridge.entrySet().iterator();
+        Iterator<BridgeInstance> it = activeBridges.iterator();
         while (it.hasNext()) {
-            Map.Entry<Block, BridgeBlock> entry = it.next();
-            if (entry.getValue().arena == arena) {
-                clearBlock(entry.getKey(), arena);
+            BridgeInstance b = it.next();
+            if (b.arena == arena) {
+                for (Set<Block> slice : b.slices.values()) {
+                    for (Block block : slice) {
+                        blockIndex.remove(block);
+                        clearBlock(block, arena, false);
+                    }
+                }
+                b.slices.clear();
                 it.remove();
             }
         }
@@ -327,13 +418,46 @@ public class IceBridgeFeature implements Listener {
         cooldowns.remove(event.getPlayer().getUniqueId());
     }
 
-    private static final class BridgeBlock {
+    private static final class BridgeInstance {
         private final IArena arena;
-        private long removeAtTick;
+        private final long unusedExpireTick;
+        private final Map<Integer, Set<Block>> slices = new HashMap<>();
+        private boolean buildingFinished = false;
+        private boolean meltTriggered = false;
+        private int originSlice = 0;
+        private long meltStartTick = Long.MAX_VALUE;
 
-        private BridgeBlock(IArena arena, long removeAtTick) {
+        private BridgeInstance(IArena arena, long unusedExpireTick) {
             this.arena = arena;
-            this.removeAtTick = removeAtTick;
+            this.unusedExpireTick = unusedExpireTick;
+        }
+
+        private void addBlock(int sliceIndex, Block block) {
+            slices.computeIfAbsent(sliceIndex, k -> new HashSet<>()).add(block);
+        }
+
+        private void triggerMelt(int sliceIndex, long startTick) {
+            this.meltTriggered = true;
+            this.originSlice = sliceIndex;
+            this.meltStartTick = startTick;
+        }
+
+        private int getFirstSlice() {
+            int min = Integer.MAX_VALUE;
+            for (int key : slices.keySet()) {
+                if (key < min) min = key;
+            }
+            return min == Integer.MAX_VALUE ? 0 : min;
+        }
+    }
+
+    private static final class BlockRef {
+        private final BridgeInstance bridge;
+        private final int sliceIndex;
+
+        private BlockRef(BridgeInstance bridge, int sliceIndex) {
+            this.bridge = bridge;
+            this.sliceIndex = sliceIndex;
         }
     }
 }

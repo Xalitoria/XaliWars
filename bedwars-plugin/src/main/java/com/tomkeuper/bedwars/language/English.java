@@ -516,7 +516,7 @@ public class English extends Language {
         addContentMessages(yml, "empty-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Empty Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "ghast", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ghast", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 45 seconds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "creeper-egg", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Creeper Egg", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw like a snowball to spawn", "&7a TNT-power Creeper that hunts", "&7enemies or nearby enemy beds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        addContentMessages(yml, "ice-bridge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ice Bridge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click on the ground to", "&7extend a Blue Ice bridge!", "&7Melts 3s after being stepped on", "&7or after 30s if unused.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "ice-bridge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ice Bridge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click on the ground to", "&7extend a Blue Ice bridge!", "&7Melts 3s after being stepped on", "&7or after 10s if unused.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         //
         yml.addDefault(Messages.MEANING_NO_TRAP, "No trap!");
