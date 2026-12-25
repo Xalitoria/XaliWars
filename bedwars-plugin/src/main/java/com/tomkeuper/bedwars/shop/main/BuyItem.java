@@ -276,6 +276,8 @@ public class BuyItem implements IBuyItem {
                 i = BedWars.nms.setTag(i, "PORTABLE_TEAM_CHEST", "true");
             } else if (upgradeIdentifier != null && upgradeIdentifier.endsWith(".empty-bucket")) {
                 i = BedWars.nms.setTag(i, "REUSABLE_BUCKET", "true");
+            } else if (upgradeIdentifier != null && upgradeIdentifier.endsWith(".ice-bridge")) {
+                i = BedWars.nms.setTag(i, "ICE_BRIDGE", "true");
             }
         }
 

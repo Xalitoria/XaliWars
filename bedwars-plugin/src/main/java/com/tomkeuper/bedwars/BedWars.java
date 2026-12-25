@@ -49,6 +49,7 @@ import com.tomkeuper.bedwars.arena.VoidChunkGenerator;
 import com.tomkeuper.bedwars.arena.despawnables.TargetListener;
 import com.tomkeuper.bedwars.arena.feature.AntiDropFeature;
 import com.tomkeuper.bedwars.arena.feature.GenSplitFeature;
+import com.tomkeuper.bedwars.arena.feature.IceBridgeFeature;
 import com.tomkeuper.bedwars.arena.feature.SpoilPlayerTNTFeature;
 import com.tomkeuper.bedwars.arena.spectator.SpectatorListeners;
 import com.tomkeuper.bedwars.arena.tasks.OneTick;
@@ -676,6 +677,7 @@ public class BedWars extends JavaPlugin {
         SpoilPlayerTNTFeature.init();
         GenSplitFeature.init();
         AntiDropFeature.init();
+        IceBridgeFeature.init();
 
         // Initialize the addons
         Bukkit.getScheduler().runTaskLater(this, () -> addonManager.loadAddons(), 60L);
@@ -754,6 +756,7 @@ public class BedWars extends JavaPlugin {
         com.tomkeuper.bedwars.stats.StatsHistory.saveSync();
         com.tomkeuper.bedwars.combat.OldCombatManager.getInstance().shutdown();
         com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager.saveSync();
+        IceBridgeFeature.cleanupAll();
         addonManager.unloadAddons();
         if (!serverSoftwareSupport) return;
         if (getServerType() == ServerType.BUNGEE) {

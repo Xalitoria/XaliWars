@@ -118,7 +118,8 @@ public class BreakPlace implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
         if (e.isCancelled()) return;
-        if (e.getItemInHand() != null && "true".equals(nms.getTag(e.getItemInHand(), "PORTABLE_TEAM_CHEST"))) {
+        if (e.getItemInHand() != null && ("true".equals(nms.getTag(e.getItemInHand(), "PORTABLE_TEAM_CHEST"))
+                || "true".equals(nms.getTag(e.getItemInHand(), "ICE_BRIDGE")))) {
             e.setCancelled(true);
             return;
         }
