@@ -2204,7 +2204,11 @@ public class Arena implements IArena {
      * Set next event for the arena.
      */
     public void setNextEvent(NextEvent nextEvent) {
-        if (this.nextEvent != null) {
+        if (this.nextEvent != null
+                && this.nextEvent != NextEvent.DIAMOND_GENERATOR_TIER_II
+                && this.nextEvent != NextEvent.DIAMOND_GENERATOR_TIER_III
+                && this.nextEvent != NextEvent.EMERALD_GENERATOR_TIER_II
+                && this.nextEvent != NextEvent.EMERALD_GENERATOR_TIER_III) {
             Sounds.playSound(this.nextEvent.getSoundPath(), getPlayers());
             Sounds.playSound(this.nextEvent.getSoundPath(), getSpectators());
         }

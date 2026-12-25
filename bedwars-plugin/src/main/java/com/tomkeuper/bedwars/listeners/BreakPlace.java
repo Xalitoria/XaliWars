@@ -168,15 +168,6 @@ public class BreakPlace implements Listener {
                 }
             }
 
-            // prevent modifying wood if protected
-            // issue #531
-            if (e.getBlockPlaced().getType().toString().contains("STRIPPED_") && e.getBlock().getType().toString().contains("_WOOD")) {
-                if (null != arena && !arena.isAllowMapBreak()) {
-                    e.setCancelled(true);
-                    return;
-                }
-            }
-
             a.addPlacedBlock(e.getBlock());
             if (e.getBlock().getType() == Material.TNT) {
                 if (config.getBoolean(ConfigPath.GENERAL_TNT_AUTO_IGNITE)) {

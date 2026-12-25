@@ -682,30 +682,41 @@ public class BoardManager implements IScoreboardService {
         IArena arena = Arena.getArenaByPlayer(player);
         if (arena == null) return "-";
         String st = "-";
+        String color = "";
         switch (arena.getNextEvent()) {
             case EMERALD_GENERATOR_TIER_II:
                 st = getMsg(player, Messages.NEXT_EVENT_EMERALD_UPGRADE_II);
+                color = "§2";
                 break;
             case EMERALD_GENERATOR_TIER_III:
                 st = getMsg(player, Messages.NEXT_EVENT_EMERALD_UPGRADE_III);
+                color = "§2";
                 break;
             case DIAMOND_GENERATOR_TIER_II:
                 st = getMsg(player, Messages.NEXT_EVENT_DIAMOND_UPGRADE_II);
+                color = "§b";
                 break;
             case DIAMOND_GENERATOR_TIER_III:
                 st = getMsg(player, Messages.NEXT_EVENT_DIAMOND_UPGRADE_III);
+                color = "§b";
                 break;
             case GAME_END:
                 st = getMsg(player, Messages.NEXT_EVENT_GAME_END);
+                color = "§4";
                 break;
             case BEDS_DESTROY:
                 st = getMsg(player, Messages.NEXT_EVENT_BEDS_DESTROY);
+                color = "§c";
                 break;
             case ENDER_DRAGON:
                 st = getMsg(player, Messages.NEXT_EVENT_DRAGON_SPAWN);
+                color = "§c";
                 break;
         }
-
+        if (!color.isEmpty()) {
+            String stripped = org.bukkit.ChatColor.stripColor(st);
+            return color + stripped + "§f";
+        }
         return st;
     }
 
@@ -742,7 +753,19 @@ public class BoardManager implements IScoreboardService {
                 time = (arena.getPlayingTask().getDragonSpawnCountdown()) * 1000L;
                 break;
         }
-        return getNextEventDateFormat(player).format(new Date(time));
+        long seconds = Math.max(0L, time / 1000L);
+        String formatted = getNextEventDateFormat(player).format(new Date(Math.max(0L, time)));
+        String timerColor;
+        if (seconds <= 10L) {
+            timerColor = "§c§l";
+        } else if (seconds <= 30L) {
+            timerColor = "§c";
+        } else if (seconds <= 60L) {
+            timerColor = "§e";
+        } else {
+            timerColor = "§a";
+        }
+        return timerColor + formatted;
     }
 
     private int getOnlinePlayers(Player player){

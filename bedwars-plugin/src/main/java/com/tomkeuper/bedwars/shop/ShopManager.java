@@ -105,9 +105,12 @@ public class ShopManager extends ConfigManager implements IShopManager {
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_MATERIAL, "GHAST_SPAWN_EGG");
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_DATA, 0);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_HEALTH, 40.0);
-        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN, 240);
+        getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN, 45);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_SPEED, 0.25);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_GHAST_PATH_FINDING_TICKS, 20);
+        if (!isFirstTime() && getYml().getInt(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN) == 240) {
+            getYml().set(ConfigPath.SHOP_SPECIAL_GHAST_DESPAWN, 45);
+        }
 
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_ENABLE, true);
         getYml().addDefault(ConfigPath.SHOP_SPECIAL_CREEPER_REMOVES_INVISIBILITY, false);
@@ -352,7 +355,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
             addDefaultShopCategory(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, 7, BedWars.getForCurrentVersion("TNT", "TNT", "TNT"), 0, 1, false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "golden-apple", 19, "tier1",
-                    BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"), 0, 1, false, 2, "emerald", false, false);
+                    BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"), 0, 1, false, 2, "gold", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "golden-apple", "tier1", "apple", BedWars.getForCurrentVersion("GOLDEN_APPLE", "GOLDEN_APPLE", "GOLDEN_APPLE"),
                     0, 1, "", "", "", false);
 
@@ -387,7 +390,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     0, 1, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "bridge-egg", 28, "tier1",
-                    BedWars.getForCurrentVersion("EGG", "EGG", "EGG"), 0, 1, false, 3, "emerald", false, false);
+                    BedWars.getForCurrentVersion("EGG", "EGG", "EGG"), 0, 1, false, 1, "emerald", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "bridge-egg", "tier1", "egg", BedWars.getForCurrentVersion("EGG", "EGG", "EGG"),
                     0, 1, "", "", "", false);
 
@@ -444,6 +447,12 @@ public class ShopManager extends ConfigManager implements IShopManager {
                         "PACKED_ICE", 0, 8, false, 8, "iron", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "tier1", "packed-ice",
                         "PACKED_ICE", 0, 8, "", "", "", false);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 30, "tier1",
+                        "SANDSTONE", 0, 12, false, 16, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "tier1", "sandstone",
+                        "SANDSTONE", 0, 12, "", "", "", false);
             }
         }
 
@@ -615,9 +624,22 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
             String gappleCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".golden-apple."
                     + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
-            if (!isFirstTime() && getYml().getInt(gappleCostPath) == 3 && "gold".equalsIgnoreCase(getYml().getString(gappleCurrencyPath))) {
-                getYml().set(gappleCostPath, 2);
-                getYml().set(gappleCurrencyPath, "emerald");
+            if (!isFirstTime()) {
+                int gappleCost = getYml().getInt(gappleCostPath);
+                String gappleCurrency = getYml().getString(gappleCurrencyPath);
+                if ((gappleCost == 3 && "gold".equalsIgnoreCase(gappleCurrency))
+                        || (gappleCost == 2 && "emerald".equalsIgnoreCase(gappleCurrency))) {
+                    getYml().set(gappleCostPath, 2);
+                    getYml().set(gappleCurrencyPath, "gold");
+                }
+            }
+            String bridgeEggCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".bridge-egg."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+            String bridgeEggCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".bridge-egg."
+                    + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+            if (!isFirstTime() && "emerald".equalsIgnoreCase(getYml().getString(bridgeEggCurrencyPath))
+                    && (getYml().getInt(bridgeEggCostPath) == 3 || getYml().getInt(bridgeEggCostPath) == 2)) {
+                getYml().set(bridgeEggCostPath, 1);
             }
             String fireballCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".fireball."
                     + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
@@ -934,6 +956,8 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "%bw_color%Packed Ice",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "%bw_color%Sandstone",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "%bw_color%Netherite Sword",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "%bw_color%Mace",
@@ -966,7 +990,18 @@ public class ShopManager extends ConfigManager implements IShopManager {
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "empty-bucket", "%bw_color%Empty Bucket",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ghast", "%bw_color%Ghast",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 4 minutes.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 45 seconds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        String ghastLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_UTILITY).replace("%content%", "ghast");
+        for (Language lang : Language.getLanguages()) {
+            java.util.List<String> currentLore = lang.getYml().getStringList(ghastLorePath);
+            if (currentLore.contains("&7base. Lasts 4 minutes.")) {
+                java.util.List<String> updatedLore = new java.util.ArrayList<>(currentLore.size());
+                for (String line : currentLore) {
+                    updatedLore.add(line.replace("Lasts 4 minutes.", "Lasts 45 seconds."));
+                }
+                lang.set(ghastLorePath, updatedLore);
+            }
+        }
         Language.saveIfNotExists(Messages.SHOP_UTILITY_NPC_GHAST_NAME, "%bw_team_color%%bw_despawn_time%s &8[ %bw_team_color%%bw_health%&8]");
         Language.saveIfNotExists(Messages.PLAYER_DIE_GHAST_REGULAR, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast!");
         Language.saveIfNotExists(Messages.PLAYER_DIE_GHAST_FINAL_KILL, "%bw_player_color%%bw_player% &7was killed by %bw_killer_color%%bw_killer_team_name%'s &7Ghast! &b&lFINAL KILL!");

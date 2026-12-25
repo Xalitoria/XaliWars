@@ -174,17 +174,29 @@ public class UpgradesConfig extends ConfigManager {
             yml.addDefault("upgrade-swords.tier-1.group-costs.doubles", 4);
             yml.addDefault("upgrade-swords.tier-1.group-costs.3v3v3v3", 8);
             yml.addDefault("upgrade-swords.tier-1.group-costs.4v4v4v4", 8);
+        } else {
+            yml.set("upgrade-swords.tier-1.cost", 4);
+            yml.set("upgrade-swords.tier-1.group-costs.solo", 4);
+            yml.set("upgrade-swords.tier-1.group-costs.doubles", 4);
+            yml.set("upgrade-swords.tier-1.group-costs.3v3v3v3", 8);
+            yml.set("upgrade-swords.tier-1.group-costs.4v4v4v4", 8);
         }
 
         if (isFirstTime() || !yml.isSet("upgrade-swords.tier-2")) {
-            yml.addDefault("upgrade-swords.tier-2.cost", 16);
-            yml.addDefault("upgrade-swords.tier-2.group-costs.solo", 16);
-            yml.addDefault("upgrade-swords.tier-2.group-costs.doubles", 16);
+            yml.addDefault("upgrade-swords.tier-2.cost", 8);
+            yml.addDefault("upgrade-swords.tier-2.group-costs.solo", 8);
+            yml.addDefault("upgrade-swords.tier-2.group-costs.doubles", 8);
             yml.addDefault("upgrade-swords.tier-2.group-costs.3v3v3v3", 32);
             yml.addDefault("upgrade-swords.tier-2.group-costs.4v4v4v4", 32);
             yml.addDefault("upgrade-swords.tier-2.currency", "diamond");
             addDefaultDisplayItem("upgrade-swords.tier-2", "IRON_SWORD", 0, 2, false);
             yml.addDefault("upgrade-swords.tier-2.receive", Collections.singletonList("enchant-item: DAMAGE_ALL,2,sword"));
+        } else {
+            yml.set("upgrade-swords.tier-2.cost", 8);
+            yml.set("upgrade-swords.tier-2.group-costs.solo", 8);
+            yml.set("upgrade-swords.tier-2.group-costs.doubles", 8);
+            yml.set("upgrade-swords.tier-2.group-costs.3v3v3v3", 32);
+            yml.set("upgrade-swords.tier-2.group-costs.4v4v4v4", 32);
         }
 
         if (isFirstTime() || !yml.isSet("upgrade-thorns")) {

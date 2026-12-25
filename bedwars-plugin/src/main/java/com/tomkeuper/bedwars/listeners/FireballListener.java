@@ -36,13 +36,16 @@ import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Fireball;
 import org.bukkit.entity.Ghast;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.*;
@@ -233,30 +236,92 @@ public class FireballListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFireballExplode(EntityExplodeEvent event) {
         if (!(event.getEntity() instanceof Fireball)) return;
-
-        ProjectileSource projectileSource = ((Fireball) event.getEntity()).getShooter();
-        if (projectileSource instanceof Ghast && BedWars.nms.isDespawnable((Entity) projectileSource)) {
-            Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) projectileSource).getUniqueId());
-            if (despawnable == null || despawnable.getTeam() == null || despawnable.getTeam().getArena() == null) return;
-            if (despawnable.getTeam().getArena().getStatus() != GameState.playing) return;
-            event.blockList().removeIf(block -> explosionProofMaterials.contains(block.getType().toString()));
-            return;
-        }
-        if (!(projectileSource instanceof Player)) return;
-
-        Player source = (Player) projectileSource;
-        IArena arena = Arena.getArenaByPlayer(source);
-
-        if (arena == null || arena.getStatus() != GameState.playing)  return;
 
         Location explosionLocation = event.getLocation();
         World world = explosionLocation.getWorld();
         if (world == null) return;
 
-        event.blockList().removeIf( block -> explosionProofMaterials.contains(block.getType().toString()));
+        IArena arena = null;
+        ProjectileSource projectileSource = ((Fireball) event.getEntity()).getShooter();
+        if (projectileSource instanceof Ghast && BedWars.nms.isDespawnable((Entity) projectileSource)) {
+            Despawnable despawnable = BedWars.nms.getDespawnablesList().get(((Entity) projectileSource).getUniqueId());
+            if (despawnable != null && despawnable.getTeam() != null) {
+                arena = despawnable.getTeam().getArena();
+            }
+        } else if (projectileSource instanceof Player) {
+            arena = Arena.getArenaByPlayer((Player) projectileSource);
+        }
+        if (arena == null) {
+            arena = Arena.getArenaByIdentifier(world.getName());
+        }
+        if (arena == null || arena.getStatus() != GameState.playing) return;
+
+        // First strip any blocks that should never be broken by fireballs
+        IArena finalArena = arena;
+        event.blockList().removeIf(b -> !isFireballBreakable(b, finalArena));
+
+        // Ensure nearby breakable player-placed blocks still explode even when the fireball
+        // directly impacts an unbreakable map block, end stone, obsidian, or glass
+        Set<Block> existing = new HashSet<>(event.blockList());
+        double radius = Math.max(1.5, fireballExplosionSize);
+        double radiusSq = radius * radius;
+        int rCeil = (int) Math.ceil(radius);
+        int cx = explosionLocation.getBlockX();
+        int cy = explosionLocation.getBlockY();
+        int cz = explosionLocation.getBlockZ();
+
+        for (int dx = -rCeil; dx <= rCeil; dx++) {
+            for (int dy = -rCeil; dy <= rCeil; dy++) {
+                for (int dz = -rCeil; dz <= rCeil; dz++) {
+                    Block b = world.getBlockAt(cx + dx, cy + dy, cz + dz);
+                    if (existing.contains(b)) continue;
+                    double distSq = b.getLocation().add(0.5, 0.5, 0.5).distanceSquared(explosionLocation);
+                    if (distSq > radiusSq) continue;
+                    if (!isFireballBreakable(b, finalArena)) continue;
+                    if (isShieldedByBlastProofGlass(b, explosionLocation)) continue;
+                    event.blockList().add(b);
+                    existing.add(b);
+                }
+            }
+        }
+    }
+
+    private boolean isFireballBreakable(Block b, IArena arena) {
+        if (b == null) return false;
+        Material type = b.getType();
+        if (type == Material.AIR || b.isLiquid()) return false;
+        String typeName = type.toString();
+        if (typeName.equals("CAVE_AIR") || typeName.equals("VOID_AIR")) return false;
+        if (arena.isProtected(b.getLocation())) return false;
+        if (arena.isTeamBed(b.getLocation()) || BedWars.nms.isBed(type)) return false;
+        if (!arena.isBlockPlaced(b) && !arena.isAllowMapBreak()) return false;
+        if (explosionProofMaterials.contains(typeName)) return false;
+        if (typeName.contains("GLASS")) return false;
+        return BedWars.nms.getBlastResistance(b) < 20.0F;
+    }
+
+    private boolean isShieldedByBlastProofGlass(Block targetBlock, Location explosionLoc) {
+        World world = explosionLoc.getWorld();
+        if (world == null) return false;
+        Vector start = explosionLoc.toVector();
+        Vector targetCenter = targetBlock.getLocation().toVector().add(new Vector(0.5, 0.5, 0.5));
+        Vector delta = targetCenter.clone().subtract(start);
+        double distance = delta.length();
+        if (distance <= 0.25) return false;
+        Vector stepVec = delta.normalize().multiply(0.2);
+        Vector current = start.clone();
+        for (double d = 0.2; d < distance - 0.1; d += 0.2) {
+            current.add(stepVec);
+            Block rayBlock = world.getBlockAt(current.getBlockX(), current.getBlockY(), current.getBlockZ());
+            if (rayBlock.getLocation().equals(targetBlock.getLocation())) continue;
+            if (rayBlock.getType().toString().contains("GLASS")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void damagePlayer(Player player, double damageTeammates) {

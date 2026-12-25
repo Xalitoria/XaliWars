@@ -320,12 +320,12 @@ public class English extends Language {
         yml.addDefault(Messages.BED_HOLOGRAM_DEFEND, "&c&lDefend your bed!");
         yml.addDefault(Messages.BED_HOLOGRAM_DESTROYED, "&c&lYour bed was destroyed!");
         yml.addDefault(Messages.TEAM_ELIMINATED_CHAT, "\n&f&lTEAM ELIMINATED > %bw_team_color%%bw_team_name% Team &chas been eliminated!\n");
-        yml.addDefault(Messages.NEXT_EVENT_BEDS_DESTROY, "&fBed Gone");
-        yml.addDefault(Messages.NEXT_EVENT_DIAMOND_UPGRADE_II, "&fDiamond II");
-        yml.addDefault(Messages.NEXT_EVENT_DIAMOND_UPGRADE_III, "&fDiamond III");
-        yml.addDefault(Messages.NEXT_EVENT_DRAGON_SPAWN, "&fSudden Death");
-        yml.addDefault(Messages.NEXT_EVENT_EMERALD_UPGRADE_II, "&fEmerald II");
-        yml.addDefault(Messages.NEXT_EVENT_EMERALD_UPGRADE_III, "&fEmerald III");
+        yml.addDefault(Messages.NEXT_EVENT_BEDS_DESTROY, "&cBed Gone");
+        yml.addDefault(Messages.NEXT_EVENT_DIAMOND_UPGRADE_II, "&bDiamond II");
+        yml.addDefault(Messages.NEXT_EVENT_DIAMOND_UPGRADE_III, "&bDiamond III");
+        yml.addDefault(Messages.NEXT_EVENT_DRAGON_SPAWN, "&cSudden Death");
+        yml.addDefault(Messages.NEXT_EVENT_EMERALD_UPGRADE_II, "&2Emerald II");
+        yml.addDefault(Messages.NEXT_EVENT_EMERALD_UPGRADE_III, "&2Emerald III");
         yml.addDefault(Messages.NEXT_EVENT_GAME_END, "&4Game End");
         yml.addDefault(Messages.NEXT_EVENT_TITLE_ANNOUNCE_BEDS_DESTROYED, "&cBED DESTROYED!");
         yml.addDefault(Messages.NEXT_EVENT_SUBTITLE_ANNOUNCE_BEDS_DESTROYED, "&fAll beds have been destroyed!");
@@ -393,7 +393,7 @@ public class English extends Language {
         yml.addDefault("scoreboard.Doubles.playing", Arrays.asList("&e&lBED WARS", "&7%bw_date%", "", "&f%bw_next_event% in &a%bw_time%", "",
                 "%bw_team_1%", "%bw_team_2%", "%bw_team_3%", "%bw_team_4%", "%bw_team_5%", "%bw_team_6%", "%bw_team_7%", "%bw_team_8%", "", "&e%bw_server_ip%"));
 
-        yml.addDefault("scoreboard.3v3v3v3.playing", Arrays.asList("&e&lBED WARS", "&7%bw_date%", "", "&f%bw_next_event% in &a%bw_time%}", "",
+        yml.addDefault("scoreboard.3v3v3v3.playing", Arrays.asList("&e&lBED WARS", "&7%bw_date%", "", "&f%bw_next_event% in &a%bw_time%", "",
                 "%bw_team_1%", "%bw_team_2%", "%bw_team_3%", "%bw_team_4%", "", "&fKills: &a%bw_kills%", "&fFinal Kills: &a%bw_final_kills%", "&fBeds Broken: &a%bw_beds%", "", "&e%bw_server_ip%"));
 
         yml.addDefault("scoreboard.4v4v4v4.playing", Arrays.asList("&e&lBED WARS", "&7%bw_date%", "", "&f%bw_next_event% in &a%bw_time%", "",
@@ -441,6 +441,7 @@ public class English extends Language {
         addContentMessages(yml, "wood", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Wood", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "pointed-dripstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Pointed Dripstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "packed-ice", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Packed Ice", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "sandstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Sandstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_MELEE, "&8Melee", "&aMelee", Collections.singletonList("&eClick to view!"));
 
@@ -513,7 +514,7 @@ public class English extends Language {
         addContentMessages(yml, "wind-charge", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Wind Charge", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Launch a burst of wind to", "&7knock back enemies or boost", "&7your jumps.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "portable-team-chest", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Portable Team Chest", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Right-click anywhere to access", "&7your team's shared base chest.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "empty-bucket", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Empty Bucket", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Reusable bucket to pick up and", "&7place existing water.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        addContentMessages(yml, "ghast", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ghast", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 4 minutes.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "ghast", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Ghast", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Ghast to help defend your", "&7base. Lasts 45 seconds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "creeper-egg", ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "%bw_color%Creeper Egg", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Throw like a snowball to spawn", "&7a TNT-power Creeper that hunts", "&7enemies or nearby enemy beds.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         //

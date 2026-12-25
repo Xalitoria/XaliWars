@@ -203,28 +203,43 @@ public class BedWarsTeam implements ITeam {
     }
 
     /**
-     * Spawn shopkeepers for target team (if enabled).
+     * Spawn shopkeepers for target team at every base regardless of whether any players joined that team.
      */
     public void spawnNPCs() {
-        if (getMembers().isEmpty() && getArena().getConfig().getBoolean(ConfigPath.ARENA_DISABLE_NPCS_FOR_EMPTY_TEAMS)) return;
+        Location upgradeLoc = arena.getConfig().getArenaLoc("Team." + getName() + ".Upgrade");
+        Location shopLoc = arena.getConfig().getArenaLoc("Team." + getName() + ".Shop");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             nms.colorBed(this);
-            nms.spawnShop(arena.getConfig().getArenaLoc("Team." + getName() + ".Upgrade"), (arena.getMaxInTeam() > 1 ? Messages.NPC_NAME_TEAM_UPGRADES.replace("%group%", arena.getGroup()) : Messages.NPC_NAME_SOLO_UPGRADES.replace("%group%", arena.getGroup())), arena.getPlayers(), arena);
-            nms.spawnShop(arena.getConfig().getArenaLoc("Team." + getName() + ".Shop"), (arena.getMaxInTeam() > 1 ? Messages.NPC_NAME_TEAM_SHOP.replace("%group%", arena.getGroup()) : Messages.NPC_NAME_SOLO_SHOP.replace("%group%", arena.getGroup())), arena.getPlayers(), arena);
-            nms.spawnShopHologram(arena.getConfig().getArenaLoc("Team." + getName() + ".Upgrade"), (arena.getMaxInTeam() > 1 ? Messages.NPC_NAME_TEAM_UPGRADES.replace("%group%", arena.getGroup()) : Messages.NPC_NAME_SOLO_UPGRADES.replace("%group%", arena.getGroup())), arena.getPlayers(), this);
-            nms.spawnShopHologram(arena.getConfig().getArenaLoc("Team." + getName() + ".Shop"), (arena.getMaxInTeam() > 1 ? Messages.NPC_NAME_TEAM_SHOP.replace("%group%", arena.getGroup()) : Messages.NPC_NAME_SOLO_SHOP).replace("%group%", arena.getGroup()), arena.getPlayers(), this);
+            if (upgradeLoc != null) {
+                String upgradeName = arena.getMaxInTeam() > 1
+                        ? Messages.NPC_NAME_TEAM_UPGRADES.replace("%group%", arena.getGroup())
+                        : Messages.NPC_NAME_SOLO_UPGRADES.replace("%group%", arena.getGroup());
+                nms.spawnShop(upgradeLoc, upgradeName, arena.getPlayers(), arena);
+                nms.spawnShopHologram(upgradeLoc, upgradeName, arena.getPlayers(), this);
+            }
+            if (shopLoc != null) {
+                String shopName = arena.getMaxInTeam() > 1
+                        ? Messages.NPC_NAME_TEAM_SHOP.replace("%group%", arena.getGroup())
+                        : Messages.NPC_NAME_SOLO_SHOP.replace("%group%", arena.getGroup());
+                nms.spawnShop(shopLoc, shopName, arena.getPlayers(), arena);
+                nms.spawnShopHologram(shopLoc, shopName, arena.getPlayers(), this);
+            }
         }, 20L);
 
-        Cuboid c1 = new Cuboid(arena.getConfig().getArenaLoc("Team." + getName() + ".Upgrade"), arena.getConfig().getInt(ConfigPath.ARENA_UPGRADES_PROTECTION), true);
-        c1.setMinY(c1.getMinY() - 1);
-        c1.setMaxY(c1.getMaxY() + 4);
-        arena.getRegionsList().add(c1);
+        if (upgradeLoc != null) {
+            Cuboid c1 = new Cuboid(upgradeLoc, arena.getConfig().getInt(ConfigPath.ARENA_UPGRADES_PROTECTION), true);
+            c1.setMinY(c1.getMinY() - 1);
+            c1.setMaxY(c1.getMaxY() + 4);
+            arena.getRegionsList().add(c1);
+        }
 
-        Cuboid c2 = new Cuboid(arena.getConfig().getArenaLoc("Team." + getName() + ".Shop"), arena.getConfig().getInt(ConfigPath.ARENA_SHOP_PROTECTION), true);
-        c2.setMinY(c2.getMinY() - 1);
-        c2.setMaxY(c2.getMaxY() + 4);
-        arena.getRegionsList().add(c2);
+        if (shopLoc != null) {
+            Cuboid c2 = new Cuboid(shopLoc, arena.getConfig().getInt(ConfigPath.ARENA_SHOP_PROTECTION), true);
+            c2.setMinY(c2.getMinY() - 1);
+            c2.setMaxY(c2.getMaxY() + 4);
+            arena.getRegionsList().add(c2);
+        }
         shopSpawned = true;
     }
 

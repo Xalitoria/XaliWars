@@ -584,6 +584,12 @@ public abstract class VersionSupport {
     }
 
     /**
+     * Register an offhand swap listener (1.9+ PlayerSwapHandItemsEvent) for blocking swaps while falling.
+     */
+    public void registerAntiDropSwapListener(java.util.function.Predicate<Player> shouldCancelSwap) {
+    }
+
+    /**
      * This will send the player spawn packet after a player re-spawn.
      * <p>
      * Show the target player to players and spectators in the arena.

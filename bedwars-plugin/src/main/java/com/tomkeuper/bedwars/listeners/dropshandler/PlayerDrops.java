@@ -29,9 +29,12 @@ import com.tomkeuper.bedwars.api.language.Messages;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +44,49 @@ import static com.tomkeuper.bedwars.api.language.Language.getMsg;
 public class PlayerDrops {
 
     private PlayerDrops() {
+    }
+
+    public static boolean isResource(Material type) {
+        return type == Material.IRON_INGOT
+                || type == Material.GOLD_INGOT
+                || type == Material.DIAMOND
+                || type == Material.EMERALD;
+    }
+
+    /**
+     * Collects all items carried by the victim, including cursor and 2x2 inventory crafting grid items
+     * so resources cannot be hidden there to avoid dropping on death.
+     */
+    private static List<ItemStack> collectAllVictimItems(Player victim, List<ItemStack> inventory) {
+        List<ItemStack> all = new ArrayList<>();
+        if (inventory != null) {
+            for (ItemStack item : inventory) {
+                if (item != null && item.getType() != Material.AIR) {
+                    all.add(item);
+                }
+            }
+        }
+        if (victim != null) {
+            ItemStack cursor = victim.getItemOnCursor();
+            if (cursor != null && cursor.getType() != Material.AIR) {
+                all.add(cursor.clone());
+                victim.setItemOnCursor(null);
+            }
+            if (victim.getOpenInventory() != null) {
+                Inventory top = victim.getOpenInventory().getTopInventory();
+                if (top != null && top.getType() == InventoryType.CRAFTING) {
+                    // Slot 0 is the crafting result; slots 1..4 are the 2x2 input slots
+                    for (int slot = 1; slot < top.getSize(); slot++) {
+                        ItemStack craftItem = top.getItem(slot);
+                        if (craftItem != null && craftItem.getType() != Material.AIR) {
+                            all.add(craftItem.clone());
+                            top.setItem(slot, null);
+                        }
+                    }
+                }
+            }
+        }
+        return all;
     }
 
     /**
@@ -55,120 +101,94 @@ public class PlayerDrops {
             return false;
         }
 
-        if ((cause == PlayerKillEvent.PlayerKillCause.PLAYER_PUSH || cause == PlayerKillEvent.PlayerKillCause.PLAYER_PUSH_FINAL) && killer == null) {
-            // if died by fall damage drop items at location
-            BedWars.debug("PlayerDrops - Death by player push but killer is null, dropping items at location.");
-            return true;
-        }
+        List<ItemStack> allItems = collectAllVictimItems(victim, inventory);
 
-        if (killer == null) {
-            // Death without an attacker drops items on the floor
-            BedWars.debug("PlayerDrops - Death without an attacker, dropping items at location.");
-            return true;
-        }
-
-        if (cause.isDespawnable()) {
-            // If killed by an ironGolem or silverFish drop on floor
-            BedWars.debug("PlayerDrops - Death by despawnable entity, dropping items at location.");
-            return true;
-        }
-        if (cause.isPvpLogOut()) {
-            // if is pvp log out drop at disconnect location
-            BedWars.debug("PlayerDrops - Death by PvP logout, dropping items at location.");
-            return true;
-        }
-
-        if (cause.isFinalKill()) {
-            BedWars.debug("PlayerDrops - Final kill, dropping ender chest items at team generator.");
-            // if is final kill drop items at generator
+        // On final kill (even without a player killer), drop ender chest contents at victim's team generator
+        if ((cause != null && cause.isFinalKill()) || (victimsTeam != null && victimsTeam.isBedDestroyed())) {
             if (victimsTeam != null) {
+                BedWars.debug("PlayerDrops - Final kill, dropping ender chest items at team generator.");
                 Vector killDropsLocation = victimsTeam.getKillDropsLocation();
                 Location dropsLocation = new Location(victim.getWorld(), killDropsLocation.getBlockX(), killDropsLocation.getY(), killDropsLocation.getZ());
-                victim.getEnderChest().forEach(item -> {
-                    if (item != null) victim.getWorld().dropItemNaturally(dropsLocation, item);
-                });
+                for (ItemStack item : victim.getEnderChest().getContents()) {
+                    if (item != null && item.getType() != Material.AIR) {
+                        victim.getWorld().dropItemNaturally(dropsLocation, item.clone());
+                    }
+                }
                 victim.getEnderChest().clear();
             }
         }
 
-        // victim's inventory
-        if (victimsTeam != null && !(victimsTeam.equals(killersTeam) && victim.equals(killer))) {
-            BedWars.debug("PlayerDrops - Handling victim's inventory drops.");
-            // if final kill give items at kill drops location (team generator)
-            if (victimsTeam.isBedDestroyed()) {
-                BedWars.debug("PlayerDrops - Victim's bed is destroyed, dropping items at team generator.");
-                for (ItemStack i : inventory) {
-                    if (i == null) continue;
-                    if (i.getType() == Material.AIR) continue;
-                    if (BedWars.nms.isArmor(i) || BedWars.nms.isBow(i) || BedWars.nms.isSword(i) || BedWars.nms.isTool(i)) continue;
-                    if (!BedWars.nms.getShopUpgradeIdentifier(i).trim().isEmpty()) continue;
-                    if (arena.getTeam(killer) != null) {
-                        Vector v = victimsTeam.getKillDropsLocation();
-                        killer.getWorld().dropItemNaturally(new Location(arena.getWorld(), v.getX(), v.getY(), v.getZ()), i);
-                    }
-                }
-            } else {
-                // add-to-inventory feature if receiver is not respawning
-                if (!arena.isPlayer(killer)) {
-                    BedWars.debug("PlayerDrops - Killer is not in arena.");
-                    return true;
-                }
-                if (arena.isReSpawning(killer)) {
-                    BedWars.debug("PlayerDrops - Killer is respawning.");
-                    return true;
-                }
-                BedWars.debug("PlayerDrops - Adding eligible items to killer's inventory.");
-                Map<Material, Integer> materialDrops = new HashMap<>();
-                for (ItemStack i : inventory) {
-                    if (i == null) continue;
-                    if (i.getType() == Material.AIR) continue;
-                    if (i.getType() == Material.DIAMOND || i.getType() == Material.EMERALD || i.getType() == Material.IRON_INGOT || i.getType() == Material.GOLD_INGOT) {
+        boolean hasEligibleKiller = killer != null
+                && !killer.equals(victim)
+                && (cause == null || !cause.isDespawnable())
+                && (victimsTeam == null || !victimsTeam.equals(killersTeam))
+                && arena.isPlayer(killer)
+                && !arena.isReSpawning(killer);
 
-                        // add to killer inventory
-                        killer.getInventory().addItem(i);
-
-                        // count items
-                        if (materialDrops.containsKey(i.getType())) materialDrops.replace(i.getType(), materialDrops.get(i.getType()) + i.getAmount());
-                        else materialDrops.put(i.getType(), i.getAmount());
+        if (hasEligibleKiller) {
+            // Hypixel style: transfer Iron, Gold, Diamonds, and Emeralds directly to the killer for BOTH regular and final kills
+            BedWars.debug("PlayerDrops - Transferring victim's resources to killer: " + killer.getName());
+            Map<Material, Integer> materialDrops = new HashMap<>();
+            for (ItemStack i : allItems) {
+                if (i == null || i.getType() == Material.AIR) continue;
+                if (isResource(i.getType())) {
+                    Map<Integer, ItemStack> leftovers = killer.getInventory().addItem(i.clone());
+                    for (ItemStack overflow : leftovers.values()) {
+                        if (overflow != null && overflow.getType() != Material.AIR) {
+                            killer.getWorld().dropItemNaturally(killer.getLocation(), overflow);
+                        }
                     }
+                    materialDrops.merge(i.getType(), i.getAmount(), Integer::sum);
                 }
+            }
 
-                // send messages to killer
-                for (Map.Entry<Material, Integer> entry : materialDrops.entrySet()) {
-                    String msg = "";
-                    int amount = entry.getValue();
-                    switch (entry.getKey()) {
-                        case DIAMOND:
-                            msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_DIAMOND).replace("%bw_meaning%", amount == 1 ?
-                                    getMsg(killer, Messages.MEANING_DIAMOND_SINGULAR) : getMsg(killer, Messages.MEANING_DIAMOND_PLURAL));
-                            break;
-                        case EMERALD:
-                            msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_EMERALD).replace("%bw_meaning%", amount == 1 ?
-                                    getMsg(killer, Messages.MEANING_EMERALD_SINGULAR) : getMsg(killer, Messages.MEANING_EMERALD_PLURAL));
-                            break;
-                        case IRON_INGOT:
-                            msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_IRON).replace("%bw_meaning%", amount == 1 ?
-                                    getMsg(killer, Messages.MEANING_IRON_SINGULAR) : getMsg(killer, Messages.MEANING_IRON_PLURAL));
-                            break;
-                        case GOLD_INGOT:
-                            msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_GOLD).replace("%bw_meaning%", amount == 1 ?
-                                    getMsg(killer, Messages.MEANING_GOLD_SINGULAR) : getMsg(killer, Messages.MEANING_GOLD_PLURAL));
-                            break;
-                    }
+            // Send reward messages to killer
+            for (Map.Entry<Material, Integer> entry : materialDrops.entrySet()) {
+                String msg = "";
+                int amount = entry.getValue();
+                switch (entry.getKey()) {
+                    case DIAMOND:
+                        msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_DIAMOND).replace("%bw_meaning%", amount == 1 ?
+                                getMsg(killer, Messages.MEANING_DIAMOND_SINGULAR) : getMsg(killer, Messages.MEANING_DIAMOND_PLURAL));
+                        break;
+                    case EMERALD:
+                        msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_EMERALD).replace("%bw_meaning%", amount == 1 ?
+                                getMsg(killer, Messages.MEANING_EMERALD_SINGULAR) : getMsg(killer, Messages.MEANING_EMERALD_PLURAL));
+                        break;
+                    case IRON_INGOT:
+                        msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_IRON).replace("%bw_meaning%", amount == 1 ?
+                                getMsg(killer, Messages.MEANING_IRON_SINGULAR) : getMsg(killer, Messages.MEANING_IRON_PLURAL));
+                        break;
+                    case GOLD_INGOT:
+                        msg = getMsg(killer, Messages.PLAYER_DIE_REWARD_GOLD).replace("%bw_meaning%", amount == 1 ?
+                                getMsg(killer, Messages.MEANING_GOLD_SINGULAR) : getMsg(killer, Messages.MEANING_GOLD_PLURAL));
+                        break;
+                }
+                if (!msg.isEmpty()) {
                     killer.sendMessage(msg.replace("%bw_amount%", String.valueOf(amount)));
                 }
-                materialDrops.clear();
             }
+            return true;
+        }
+
+        // No eligible player killer (mob/golem/silverfish/fall/explosion/pvp-logout/killer respawning):
+        // drop Iron, Gold, Diamonds, and Emeralds naturally on the ground if victim died above the void
+        boolean isVoidDeath = cause == PlayerKillEvent.PlayerKillCause.VOID
+                || cause == PlayerKillEvent.PlayerKillCause.VOID_FINAL_KILL
+                || victim.getLocation().getBlockY() <= arena.getYKillHeight();
+        if (!isVoidDeath) {
+            BedWars.debug("PlayerDrops - Dropping victim's resources on the ground at death location.");
+            dropItems(victim, allItems);
         }
         return true;
     }
 
     private static void dropItems(Player player, List<ItemStack> inventory) {
+        if (player == null || player.getWorld() == null) return;
         for (ItemStack i : inventory) {
-            if (i == null) continue;
-            if (i.getType() == Material.AIR) continue;
-            if (i.getType() == Material.DIAMOND || i.getType() == Material.EMERALD || i.getType() == Material.IRON_INGOT || i.getType() == Material.GOLD_INGOT) {
-                player.getLocation().getWorld().dropItemNaturally(player.getLocation(), i);
+            if (i == null || i.getType() == Material.AIR) continue;
+            if (isResource(i.getType())) {
+                player.getWorld().dropItemNaturally(player.getLocation(), i.clone());
             }
         }
     }

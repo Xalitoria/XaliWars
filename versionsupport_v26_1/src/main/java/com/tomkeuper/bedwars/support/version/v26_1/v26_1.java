@@ -762,6 +762,19 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void registerAntiDropSwapListener(java.util.function.Predicate<Player> shouldCancelSwap) {
+        if (shouldCancelSwap == null) return;
+        getPlugin().getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = false)
+            public void onSwapHand(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
+                if (shouldCancelSwap.test(e.getPlayer())) {
+                    e.setCancelled(true);
+                }
+            }
+        }, getPlugin());
+    }
+
+    @Override
     public void sendPlayerSpawnPackets(Player respawned, IArena arena) {
         if (respawned == null) return;
         if (arena == null) return;
