@@ -44,6 +44,7 @@ public final class StatsHistory {
     private static final Map<UUID, List<StatEntry>> history = new ConcurrentHashMap<>();
     private static final Map<UUID, List<XpEntry>> xpHistory = new ConcurrentHashMap<>();
     private static final Map<UUID, List<XpEntry>> coinsHistory = new ConcurrentHashMap<>();
+    private static final Map<UUID, List<CosmeticEntry>> cosmeticHistory = new ConcurrentHashMap<>();
     private static final AtomicBoolean saveScheduled = new AtomicBoolean(false);
     private static final Object FILE_LOCK = new Object();
     private static File historyFile;
@@ -181,11 +182,55 @@ public final class StatsHistory {
         return removed;
     }
 
+    public static void recordCosmeticUnlock(@NotNull UUID uuid, @NotNull String skinId) {
+        if (skinId.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        String upper = skinId.toUpperCase(Locale.ROOT);
+        List<CosmeticEntry> entries = cosmeticHistory.computeIfAbsent(uuid, k -> Collections.synchronizedList(new ArrayList<>()));
+        synchronized (entries) {
+            pruneOldCosmetics(entries, now);
+            entries.add(new CosmeticEntry(now, upper));
+        }
+        scheduleSave();
+    }
+
+    @NotNull
+    public static Set<String> clearCosmeticsSince(@NotNull UUID uuid, long hours) {
+        long now = System.currentTimeMillis();
+        long cutoff = now - TimeUnit.HOURS.toMillis(hours);
+        Set<String> removed = new LinkedHashSet<>();
+        List<CosmeticEntry> entries = cosmeticHistory.get(uuid);
+        if (entries == null) return removed;
+
+        boolean changed = false;
+        synchronized (entries) {
+            pruneOldCosmetics(entries, now);
+            Iterator<CosmeticEntry> it = entries.iterator();
+            while (it.hasNext()) {
+                CosmeticEntry entry = it.next();
+                if (entry.timestamp >= cutoff) {
+                    removed.add(entry.skinId);
+                    it.remove();
+                    changed = true;
+                }
+            }
+            if (entries.isEmpty()) {
+                cosmeticHistory.remove(uuid);
+            }
+        }
+
+        if (changed) {
+            saveAsync();
+        }
+        return removed;
+    }
+
     public static void clearAll(@NotNull UUID uuid) {
         boolean removedStats = history.remove(uuid) != null;
         boolean removedXp = xpHistory.remove(uuid) != null;
         boolean removedCoins = coinsHistory.remove(uuid) != null;
-        if (removedStats || removedXp || removedCoins) {
+        boolean removedCosmetics = cosmeticHistory.remove(uuid) != null;
+        if (removedStats || removedXp || removedCoins || removedCosmetics) {
             saveAsync();
         }
     }
@@ -196,6 +241,11 @@ public final class StatsHistory {
     }
 
     private static void pruneOldXp(List<XpEntry> entries, long now) {
+        long oldestAllowed = now - MAX_RETENTION_MS;
+        entries.removeIf(e -> e.timestamp < oldestAllowed);
+    }
+
+    private static void pruneOldCosmetics(List<CosmeticEntry> entries, long now) {
         long oldestAllowed = now - MAX_RETENTION_MS;
         entries.removeIf(e -> e.timestamp < oldestAllowed);
     }
@@ -212,6 +262,7 @@ public final class StatsHistory {
                 List<StatEntry> loaded = Collections.synchronizedList(new ArrayList<>());
                 List<XpEntry> loadedXp = Collections.synchronizedList(new ArrayList<>());
                 List<XpEntry> loadedCoins = Collections.synchronizedList(new ArrayList<>());
+                List<CosmeticEntry> loadedCosmetics = Collections.synchronizedList(new ArrayList<>());
                 for (String item : raw) {
                     String[] parts = item.split(":");
                     if (parts.length < 2) continue;
@@ -223,6 +274,9 @@ public final class StatsHistory {
                     } else if ("COINS".equals(parts[1]) && parts.length >= 3) {
                         int amt = Integer.parseInt(parts[2]);
                         if (amt > 0) loadedCoins.add(new XpEntry(ts, amt));
+                    } else if ("COSMETIC".equals(parts[1]) && parts.length >= 3) {
+                        String skinId = parts[2].trim().toUpperCase(Locale.ROOT);
+                        if (!skinId.isEmpty()) loadedCosmetics.add(new CosmeticEntry(ts, skinId));
                     } else {
                         PlayerStatChangeEvent.StatType type = PlayerStatChangeEvent.StatType.valueOf(parts[1]);
                         loaded.add(new StatEntry(ts, type));
@@ -236,6 +290,9 @@ public final class StatsHistory {
                 }
                 if (!loadedCoins.isEmpty()) {
                     coinsHistory.put(uuid, loadedCoins);
+                }
+                if (!loadedCosmetics.isEmpty()) {
+                    cosmeticHistory.put(uuid, loadedCosmetics);
                 }
             } catch (IllegalArgumentException ignored) {
             }
@@ -270,6 +327,7 @@ public final class StatsHistory {
         Set<UUID> allUuids = new HashSet<>(history.keySet());
         allUuids.addAll(xpHistory.keySet());
         allUuids.addAll(coinsHistory.keySet());
+        allUuids.addAll(cosmeticHistory.keySet());
 
         for (UUID uuid : allUuids) {
             List<String> serialized = new ArrayList<>();
@@ -297,6 +355,15 @@ public final class StatsHistory {
                     coinsList.removeIf(e -> e.timestamp < oldestAllowed);
                     for (XpEntry ce : coinsList) {
                         serialized.add(ce.timestamp + ":COINS:" + ce.amount);
+                    }
+                }
+            }
+            List<CosmeticEntry> cosmeticList = cosmeticHistory.get(uuid);
+            if (cosmeticList != null) {
+                synchronized (cosmeticList) {
+                    cosmeticList.removeIf(e -> e.timestamp < oldestAllowed);
+                    for (CosmeticEntry ce : cosmeticList) {
+                        serialized.add(ce.timestamp + ":COSMETIC:" + ce.skinId);
                     }
                 }
             }
@@ -331,6 +398,16 @@ public final class StatsHistory {
         private XpEntry(long timestamp, int amount) {
             this.timestamp = timestamp;
             this.amount = amount;
+        }
+    }
+
+    private static final class CosmeticEntry {
+        private final long timestamp;
+        private final String skinId;
+
+        private CosmeticEntry(long timestamp, String skinId) {
+            this.timestamp = timestamp;
+            this.skinId = skinId;
         }
     }
 }

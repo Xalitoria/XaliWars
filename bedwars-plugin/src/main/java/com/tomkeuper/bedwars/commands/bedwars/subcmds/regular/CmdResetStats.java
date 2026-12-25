@@ -27,6 +27,7 @@ import com.tomkeuper.bedwars.api.events.player.PlayerStatChangeEvent;
 import com.tomkeuper.bedwars.api.stats.IPlayerStats;
 import com.tomkeuper.bedwars.arena.SetupSession;
 import com.tomkeuper.bedwars.commands.bedwars.MainCommand;
+import com.tomkeuper.bedwars.cosmetics.WoodCosmeticManager;
 import com.tomkeuper.bedwars.levels.internal.PlayerLevel;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import com.tomkeuper.bedwars.stats.StatsHistory;
@@ -130,6 +131,7 @@ public class CmdResetStats extends SubCommand {
             stats.setLastPlay(now);
             StatsHistory.clearAll(uuid);
             PlayerLevel.getLevelByPlayer(uuid).reset();
+            int skinsRemoved = WoodCosmeticManager.resetAll(uuid);
             boolean coinsCleared = false;
             double removedCoinsAmount = 0;
             if (BedWars.getEconomy().isEconomy()) {
@@ -151,18 +153,22 @@ public class CmdResetStats extends SubCommand {
             IPlayerStats toSave = stats;
             Bukkit.getScheduler().runTaskAsynchronously(BedWars.plugin, () -> BedWars.getRemoteDatabase().saveStats(toSave));
 
+            List<String> details = new ArrayList<>();
+            if (removedCoinsAmount > 0) details.add("Coins: -" + (long) Math.round(removedCoinsAmount));
+            if (skinsRemoved > 0) details.add("Shop items: -" + skinsRemoved);
+            String detailSuffix = details.isEmpty() ? "" : " &7(" + String.join(", ", details) + ")";
+
             if (!BedWars.getEconomy().isEconomy()) {
                 BedWars.plugin.adventure().player(p).sendMessage(
-                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, and XP (all time)! &7(No Vault economy hooked)")
+                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, and shop unlocks (all time)!" + detailSuffix + " &7(No Vault economy hooked)")
                 );
             } else if (!coinsCleared) {
                 BedWars.plugin.adventure().player(p).sendMessage(
-                        ChatFormatting.parseLegacyMini("&aCleared stats, level, and XP (all time), &cbut your economy plugin refused to withdraw coins &7(check console).")
+                        ChatFormatting.parseLegacyMini("&aCleared stats, level, XP, and shop unlocks (all time)," + detailSuffix + " &cbut your economy plugin refused to withdraw coins &7(check console).")
                 );
             } else {
-                String coinInfo = removedCoinsAmount > 0 ? " &7(Coins: -" + (long) Math.round(removedCoinsAmount) + ")" : "";
                 BedWars.plugin.adventure().player(p).sendMessage(
-                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, and coins (all time)!" + coinInfo)
+                        ChatFormatting.parseLegacyMini("&aCleared all of your BedWars stats, level, XP, coins, and shop unlocks (all time)!" + detailSuffix)
                 );
             }
             return true;
@@ -171,9 +177,11 @@ public class CmdResetStats extends SubCommand {
         Map<PlayerStatChangeEvent.StatType, Integer> removed = StatsHistory.clearSince(uuid, hours);
         int xpRemoved = StatsHistory.clearXpSince(uuid, hours);
         int coinsRemoved = StatsHistory.clearCoinsSince(uuid, hours);
-        if (removed.isEmpty() && xpRemoved <= 0 && coinsRemoved <= 0) {
+        Set<String> cosmeticsRemovedIds = StatsHistory.clearCosmeticsSince(uuid, hours);
+        int skinsRemoved = WoodCosmeticManager.revokeSkins(uuid, cosmeticsRemovedIds);
+        if (removed.isEmpty() && xpRemoved <= 0 && coinsRemoved <= 0 && skinsRemoved <= 0) {
             BedWars.plugin.adventure().player(p).sendMessage(
-                    ChatFormatting.parseLegacyMini("&eNo stats, XP, or coins were recorded in the last " + label + " to clear.")
+                    ChatFormatting.parseLegacyMini("&eNo stats, XP, coins, or shop unlocks were recorded in the last " + label + " to clear.")
             );
             return true;
         }
@@ -230,6 +238,9 @@ public class CmdResetStats extends SubCommand {
                 BedWars.getEconomy().buyAction(p, toTake);
             }
             summary.add("Coins: -" + coinsRemoved);
+        }
+        if (skinsRemoved > 0) {
+            summary.add("Shop items: -" + skinsRemoved);
         }
 
         if (stats.getFirstPlay() == null) stats.setFirstPlay(now);

@@ -328,9 +328,67 @@ public final class WoodCosmeticManager implements Listener {
 
     public static void unlockAndEquip(@NotNull UUID uuid, @NotNull String materialName) {
         String upper = materialName.toUpperCase(Locale.ROOT);
-        ownedSkins.computeIfAbsent(uuid, k -> ConcurrentHashMap.newKeySet()).add(upper);
+        boolean newlyUnlocked = ownedSkins.computeIfAbsent(uuid, k -> ConcurrentHashMap.newKeySet()).add(upper);
         equippedSkins.put(uuid, upper);
+        if (newlyUnlocked && !DEFAULT_SKIN_ID.equalsIgnoreCase(upper)) {
+            com.tomkeuper.bedwars.stats.StatsHistory.recordCosmeticUnlock(uuid, upper);
+        }
         saveAsync();
+    }
+
+    /**
+     * Revoke all unlocked wood shop cosmetics for a player and reset equipped skin to default Oak Planks.
+     *
+     * @return number of non-default unlocked skins removed.
+     */
+    public static int resetAll(@NotNull UUID uuid) {
+        Set<String> removed = ownedSkins.remove(uuid);
+        String prevEquipped = equippedSkins.remove(uuid);
+        int count = 0;
+        if (removed != null) {
+            for (String skin : removed) {
+                if (!DEFAULT_SKIN_ID.equalsIgnoreCase(skin)) {
+                    count++;
+                }
+            }
+        }
+        if (count > 0 || (prevEquipped != null && !DEFAULT_SKIN_ID.equalsIgnoreCase(prevEquipped))) {
+            saveAsync();
+        }
+        return count;
+    }
+
+    /**
+     * Revoke specific wood shop cosmetics for a player (used by timed stat resets).
+     * Resets equipped skin to Oak Planks if the currently equipped skin was revoked.
+     *
+     * @return number of owned skins actually removed.
+     */
+    public static int revokeSkins(@NotNull UUID uuid, @NotNull Collection<String> skinIds) {
+        if (skinIds.isEmpty()) return 0;
+        Set<String> owned = ownedSkins.get(uuid);
+        if (owned == null || owned.isEmpty()) return 0;
+
+        int removedCount = 0;
+        for (String id : skinIds) {
+            if (id == null) continue;
+            String upper = id.toUpperCase(Locale.ROOT);
+            if (DEFAULT_SKIN_ID.equalsIgnoreCase(upper)) continue;
+            if (owned.remove(upper)) {
+                removedCount++;
+            }
+        }
+        if (owned.isEmpty()) {
+            ownedSkins.remove(uuid);
+        }
+        String equipped = equippedSkins.get(uuid);
+        if (equipped != null && !ownsSkin(uuid, equipped)) {
+            equippedSkins.remove(uuid);
+        }
+        if (removedCount > 0) {
+            saveAsync();
+        }
+        return removedCount;
     }
 
     public static void equip(@NotNull UUID uuid, @NotNull String materialName) {
