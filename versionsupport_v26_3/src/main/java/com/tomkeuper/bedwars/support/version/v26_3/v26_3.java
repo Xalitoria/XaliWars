@@ -63,6 +63,8 @@ public class v26_3 extends v26_1 {
                         }
                     }
             );
+
+            applyPlanksBlastResistance(field);
         } catch (NoSuchFieldException | IllegalAccessException e) {
             //noinspection CallToPrintStackTrace
             e.printStackTrace();

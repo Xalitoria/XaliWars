@@ -432,9 +432,35 @@ public class v26_1 extends VersionSupport {
                         }
                     }
             );
+
+            applyPlanksBlastResistance(field);
         } catch (NoSuchFieldException | IllegalAccessException e) {
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
+        }
+    }
+
+    protected void applyPlanksBlastResistance(Field explosionResistanceField) {
+        float planksBlast = Blocks.OAK_PLANKS.getExplosionResistance();
+        for (Material mat : Material.values()) {
+            if (!mat.isBlock()) continue;
+            String name = mat.name();
+            if (name.endsWith("_PLANKS")
+                    || name.endsWith("_LOG")
+                    || name.endsWith("_WOOD")
+                    || name.endsWith("_STEM")
+                    || name.endsWith("_HYPHAE")
+                    || name.equals("BAMBOO_BLOCK")
+                    || name.equals("STRIPPED_BAMBOO_BLOCK")
+                    || name.equals("BAMBOO_MOSAIC")) {
+                net.minecraft.world.level.block.Block nmsBlock = CraftMagicNumbers.getBlock(mat);
+                if (nmsBlock != null) {
+                    try {
+                        explosionResistanceField.set(nmsBlock, planksBlast);
+                    } catch (IllegalAccessException ignored) {
+                    }
+                }
+            }
         }
     }
 
