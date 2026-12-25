@@ -215,6 +215,16 @@ public class MenuUpgrade implements MenuContent, TeamUpgrade {
             if (ut.getName().equalsIgnoreCase(upgradeTier.getName())) return false;
         }
         tiers.add(upgradeTier);
+        tiers.sort(Comparator.comparingInt(ut -> {
+            String n = ut.getName();
+            if (n != null && n.startsWith("tier-")) {
+                try {
+                    return Integer.parseInt(n.substring("tier-".length()));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            return Integer.MAX_VALUE;
+        }));
         return true;
     }
 

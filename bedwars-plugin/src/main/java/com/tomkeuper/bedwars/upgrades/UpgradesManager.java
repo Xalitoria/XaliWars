@@ -40,9 +40,12 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -251,8 +254,21 @@ public class UpgradesManager {
         if (getMenuContent(name) != null) return false;
         MenuUpgrade mu = new MenuUpgrade(name);
 
+        List<String> tierKeys = new ArrayList<>();
         for (String s : upgrades.getYml().getConfigurationSection(name).getKeys(false)) {
-            if (!s.startsWith("tier-")) continue;
+            if (s.startsWith("tier-")) {
+                tierKeys.add(s);
+            }
+        }
+        tierKeys.sort(Comparator.comparingInt(k -> {
+            try {
+                return Integer.parseInt(k.substring("tier-".length()));
+            } catch (NumberFormatException ex) {
+                return Integer.MAX_VALUE;
+            }
+        }));
+
+        for (String s : tierKeys) {
             if (upgrades.getYml().get(name + "." + s + ".receive") == null) {
                 BedWars.debug("Could not load Upgrade " + name + " tier: " + s + ". Receive not set.");
                 continue;

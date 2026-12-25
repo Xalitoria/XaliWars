@@ -229,15 +229,15 @@ public class BedWarsTeam implements ITeam {
 
         if (upgradeLoc != null) {
             Cuboid c1 = new Cuboid(upgradeLoc, arena.getConfig().getInt(ConfigPath.ARENA_UPGRADES_PROTECTION), true);
-            c1.setMinY(c1.getMinY() - 1);
-            c1.setMaxY(c1.getMaxY() + 4);
+            c1.setMinY(upgradeLoc.getBlockY() - 1);
+            c1.setMaxY(upgradeLoc.getBlockY() + 2);
             arena.getRegionsList().add(c1);
         }
 
         if (shopLoc != null) {
             Cuboid c2 = new Cuboid(shopLoc, arena.getConfig().getInt(ConfigPath.ARENA_SHOP_PROTECTION), true);
-            c2.setMinY(c2.getMinY() - 1);
-            c2.setMaxY(c2.getMaxY() + 4);
+            c2.setMinY(shopLoc.getBlockY() - 1);
+            c2.setMaxY(shopLoc.getBlockY() + 2);
             arena.getRegionsList().add(c2);
         }
         shopSpawned = true;
