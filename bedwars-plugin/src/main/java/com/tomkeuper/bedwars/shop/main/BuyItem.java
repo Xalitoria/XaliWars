@@ -199,15 +199,27 @@ public class BuyItem implements IBuyItem {
 
             if (m == Material.LEATHER_HELMET || m == Material.CHAINMAIL_HELMET || m == Material.IRON_HELMET || m == Material.DIAMOND_HELMET || m == BedWars.nms.materialGoldenHelmet() || m == BedWars.nms.materialNetheriteHelmet()) {
                 if (permanent) i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
+                if (arena.getTeam(player) instanceof BedWarsTeam) {
+                    i = ((BedWarsTeam) arena.getTeam(player)).applyCustomArmorEnchantments(i);
+                }
                 player.getInventory().setHelmet(i);
             } else if (m == Material.LEATHER_CHESTPLATE || m == Material.CHAINMAIL_CHESTPLATE || m == Material.IRON_CHESTPLATE || m == Material.DIAMOND_CHESTPLATE || m == BedWars.nms.materialGoldenChestPlate() || m == BedWars.nms.materialNetheriteChestPlate() || m == BedWars.nms.materialElytra()) {
                 if (permanent) i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
+                if (arena.getTeam(player) instanceof BedWarsTeam) {
+                    i = ((BedWarsTeam) arena.getTeam(player)).applyCustomArmorEnchantments(i);
+                }
                 player.getInventory().setChestplate(i);
             } else if (m == Material.LEATHER_LEGGINGS || m == Material.CHAINMAIL_LEGGINGS || m == Material.IRON_LEGGINGS  || m == Material.DIAMOND_LEGGINGS || m == BedWars.nms.materialGoldenLeggings()|| m == BedWars.nms.materialNetheriteLeggings()) {
                 if (permanent) i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
+                if (arena.getTeam(player) instanceof BedWarsTeam) {
+                    i = ((BedWarsTeam) arena.getTeam(player)).applyCustomArmorEnchantments(i);
+                }
                 player.getInventory().setLeggings(i);
             } else {
                 if (permanent) i = BedWars.nms.setShopUpgradeIdentifier(i, upgradeIdentifier);
+                if (arena.getTeam(player) instanceof BedWarsTeam) {
+                    i = ((BedWarsTeam) arena.getTeam(player)).applyCustomArmorEnchantments(i);
+                }
                 player.getInventory().setBoots(i);
             }
             player.updateInventory();

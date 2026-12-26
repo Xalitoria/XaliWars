@@ -109,6 +109,41 @@ public class UpgradeTier {
                     }
                     ua = new EnchantItemAction(e, amplifier, apply);
                     break;
+                case "ae-enchant":
+                    if (data.length < 3) {
+                        BedWars.plugin.getLogger().warning("Invalid " + type[0] + " at upgrades2: " + parentName + "." + name);
+                        continue;
+                    }
+                    String aeName = data[0].trim();
+                    int aeLevel = 1;
+                    try {
+                        aeLevel = Integer.parseInt(data[1].trim());
+                    } catch (Exception ignored) {
+                    }
+                    AEEnchantItemAction.ApplyType aeApply = null;
+                    switch (data[2].trim().toLowerCase()) {
+                        case "boots":
+                            aeApply = AEEnchantItemAction.ApplyType.BOOTS;
+                            break;
+                        case "helmet":
+                            aeApply = AEEnchantItemAction.ApplyType.HELMET;
+                            break;
+                        case "chestplate":
+                            aeApply = AEEnchantItemAction.ApplyType.CHESTPLATE;
+                            break;
+                        case "leggings":
+                            aeApply = AEEnchantItemAction.ApplyType.LEGGINGS;
+                            break;
+                        case "armor":
+                            aeApply = AEEnchantItemAction.ApplyType.ARMOR;
+                            break;
+                    }
+                    if (aeApply == null) {
+                        BedWars.plugin.getLogger().warning("Invalid apply type " + data[2] + " at upgrades2: " + parentName + "." + name);
+                        continue;
+                    }
+                    ua = new AEEnchantItemAction(aeName, aeLevel, aeApply);
+                    break;
                 case "player-effect":
                     if (data.length < 4) {
                         BedWars.plugin.getLogger().warning("Invalid " + type[0] + " at upgrades2: " + parentName + "." + name);

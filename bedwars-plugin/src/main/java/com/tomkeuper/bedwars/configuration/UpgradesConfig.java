@@ -199,6 +199,51 @@ public class UpgradesConfig extends ConfigManager {
             yml.set("upgrade-swords.tier-2.group-costs.4v4v4v4", 32);
         }
 
+        if (isFirstTime() || !yml.isSet("upgrade-miner.tier-1.group-costs")) {
+            yml.addDefault("upgrade-miner.tier-1.cost", 2);
+            yml.addDefault("upgrade-miner.tier-1.group-costs.solo", 2);
+            yml.addDefault("upgrade-miner.tier-1.group-costs.doubles", 2);
+            yml.addDefault("upgrade-miner.tier-1.group-costs.3v3v3v3", 4);
+            yml.addDefault("upgrade-miner.tier-1.group-costs.4v4v4v4", 4);
+        } else {
+            yml.set("upgrade-miner.tier-1.cost", 2);
+            yml.set("upgrade-miner.tier-1.group-costs.solo", 2);
+            yml.set("upgrade-miner.tier-1.group-costs.doubles", 2);
+            yml.set("upgrade-miner.tier-1.group-costs.3v3v3v3", 4);
+            yml.set("upgrade-miner.tier-1.group-costs.4v4v4v4", 4);
+        }
+
+        if (isFirstTime() || !yml.isSet("upgrade-miner.tier-2.group-costs")) {
+            yml.addDefault("upgrade-miner.tier-2.cost", 4);
+            yml.addDefault("upgrade-miner.tier-2.group-costs.solo", 4);
+            yml.addDefault("upgrade-miner.tier-2.group-costs.doubles", 4);
+            yml.addDefault("upgrade-miner.tier-2.group-costs.3v3v3v3", 6);
+            yml.addDefault("upgrade-miner.tier-2.group-costs.4v4v4v4", 6);
+        } else {
+            yml.set("upgrade-miner.tier-2.cost", 4);
+            yml.set("upgrade-miner.tier-2.group-costs.solo", 4);
+            yml.set("upgrade-miner.tier-2.group-costs.doubles", 4);
+            yml.set("upgrade-miner.tier-2.group-costs.3v3v3v3", 6);
+            yml.set("upgrade-miner.tier-2.group-costs.4v4v4v4", 6);
+        }
+
+        if (isFirstTime() || !yml.isSet("upgrade-miner.tier-3")) {
+            yml.addDefault("upgrade-miner.tier-3.currency", "diamond");
+            yml.addDefault("upgrade-miner.tier-3.cost", 6);
+            yml.addDefault("upgrade-miner.tier-3.group-costs.solo", 6);
+            yml.addDefault("upgrade-miner.tier-3.group-costs.doubles", 6);
+            yml.addDefault("upgrade-miner.tier-3.group-costs.3v3v3v3", 10);
+            yml.addDefault("upgrade-miner.tier-3.group-costs.4v4v4v4", 10);
+            addDefaultDisplayItem("upgrade-miner.tier-3", getForCurrentVersion("GOLD_PICKAXE", "GOLD_PICKAXE", "GOLDEN_PICKAXE"), 0, 3, false);
+            yml.addDefault("upgrade-miner.tier-3.receive", Arrays.asList("player-effect: FAST_DIGGING,1,0,team", "enchant-item: WATER_WORKER,1,armor"));
+        } else {
+            yml.set("upgrade-miner.tier-3.cost", 6);
+            yml.set("upgrade-miner.tier-3.group-costs.solo", 6);
+            yml.set("upgrade-miner.tier-3.group-costs.doubles", 6);
+            yml.set("upgrade-miner.tier-3.group-costs.3v3v3v3", 10);
+            yml.set("upgrade-miner.tier-3.group-costs.4v4v4v4", 10);
+        }
+
         if (isFirstTime() || !yml.isSet("upgrade-thorns")) {
             yml.addDefault("upgrade-thorns.tier-1.cost", 4);
             yml.addDefault("upgrade-thorns.tier-1.group-costs.solo", 4);
@@ -243,20 +288,65 @@ public class UpgradesConfig extends ConfigManager {
             yml.addDefault("upgrade-boots.tier-3.cost", 5);
             yml.addDefault("upgrade-boots.tier-3.group-costs.solo", 5);
             yml.addDefault("upgrade-boots.tier-3.group-costs.doubles", 5);
-            yml.addDefault("upgrade-boots.tier-3.group-costs.3v3v3v3", 10);
-            yml.addDefault("upgrade-boots.tier-3.group-costs.4v4v4v4", 10);
+            yml.addDefault("upgrade-boots.tier-3.group-costs.3v3v3v3", 8);
+            yml.addDefault("upgrade-boots.tier-3.group-costs.4v4v4v4", 8);
             yml.addDefault("upgrade-boots.tier-3.currency", "diamond");
             addDefaultDisplayItem("upgrade-boots.tier-3", "FEATHER", 0, 3, false);
             yml.addDefault("upgrade-boots.tier-3.receive", Arrays.asList("enchant-item: PROTECTION_FALL,2,armor", "enchant-item: DEPTH_STRIDER,1,armor"));
 
-            yml.addDefault("upgrade-boots.tier-4.cost", 10);
-            yml.addDefault("upgrade-boots.tier-4.group-costs.solo", 10);
-            yml.addDefault("upgrade-boots.tier-4.group-costs.doubles", 10);
-            yml.addDefault("upgrade-boots.tier-4.group-costs.3v3v3v3", 20);
-            yml.addDefault("upgrade-boots.tier-4.group-costs.4v4v4v4", 20);
+            yml.addDefault("upgrade-boots.tier-4.cost", 8);
+            yml.addDefault("upgrade-boots.tier-4.group-costs.solo", 8);
+            yml.addDefault("upgrade-boots.tier-4.group-costs.doubles", 8);
+            yml.addDefault("upgrade-boots.tier-4.group-costs.3v3v3v3", 12);
+            yml.addDefault("upgrade-boots.tier-4.group-costs.4v4v4v4", 12);
             yml.addDefault("upgrade-boots.tier-4.currency", "diamond");
             addDefaultDisplayItem("upgrade-boots.tier-4", "FEATHER", 0, 4, false);
             yml.addDefault("upgrade-boots.tier-4.receive", Arrays.asList("enchant-item: PROTECTION_FALL,2,armor", "enchant-item: DEPTH_STRIDER,2,armor"));
+        } else {
+            yml.set("upgrade-boots.tier-1.cost", 1);
+            yml.set("upgrade-boots.tier-1.group-costs.solo", 1);
+            yml.set("upgrade-boots.tier-1.group-costs.doubles", 1);
+            yml.set("upgrade-boots.tier-1.group-costs.3v3v3v3", 2);
+            yml.set("upgrade-boots.tier-1.group-costs.4v4v4v4", 2);
+
+            yml.set("upgrade-boots.tier-2.cost", 2);
+            yml.set("upgrade-boots.tier-2.group-costs.solo", 2);
+            yml.set("upgrade-boots.tier-2.group-costs.doubles", 2);
+            yml.set("upgrade-boots.tier-2.group-costs.3v3v3v3", 4);
+            yml.set("upgrade-boots.tier-2.group-costs.4v4v4v4", 4);
+
+            yml.set("upgrade-boots.tier-3.cost", 5);
+            yml.set("upgrade-boots.tier-3.group-costs.solo", 5);
+            yml.set("upgrade-boots.tier-3.group-costs.doubles", 5);
+            yml.set("upgrade-boots.tier-3.group-costs.3v3v3v3", 8);
+            yml.set("upgrade-boots.tier-3.group-costs.4v4v4v4", 8);
+
+            yml.set("upgrade-boots.tier-4.cost", 8);
+            yml.set("upgrade-boots.tier-4.group-costs.solo", 8);
+            yml.set("upgrade-boots.tier-4.group-costs.doubles", 8);
+            yml.set("upgrade-boots.tier-4.group-costs.3v3v3v3", 12);
+            yml.set("upgrade-boots.tier-4.group-costs.4v4v4v4", 12);
+        }
+
+        if (isFirstTime() || !yml.isSet("upgrade-boots.tier-5")) {
+            yml.addDefault("upgrade-boots.tier-5.cost", 12);
+            yml.addDefault("upgrade-boots.tier-5.group-costs.solo", 12);
+            yml.addDefault("upgrade-boots.tier-5.group-costs.doubles", 12);
+            yml.addDefault("upgrade-boots.tier-5.group-costs.3v3v3v3", 15);
+            yml.addDefault("upgrade-boots.tier-5.group-costs.4v4v4v4", 15);
+            yml.addDefault("upgrade-boots.tier-5.currency", "diamond");
+            addDefaultDisplayItem("upgrade-boots.tier-5", "FEATHER", 0, 5, false);
+            yml.addDefault("upgrade-boots.tier-5.receive", Arrays.asList(
+                    "enchant-item: PROTECTION_FALL,2,armor",
+                    "enchant-item: DEPTH_STRIDER,2,armor",
+                    "ae-enchant: gears,1,boots"
+            ));
+        } else {
+            yml.set("upgrade-boots.tier-5.cost", 12);
+            yml.set("upgrade-boots.tier-5.group-costs.solo", 12);
+            yml.set("upgrade-boots.tier-5.group-costs.doubles", 12);
+            yml.set("upgrade-boots.tier-5.group-costs.3v3v3v3", 15);
+            yml.set("upgrade-boots.tier-5.group-costs.4v4v4v4", 15);
         }
 
         if (!isFirstTime()) {

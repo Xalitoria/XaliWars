@@ -44,6 +44,7 @@ import com.tomkeuper.bedwars.arena.OreGenerator;
 import com.tomkeuper.bedwars.configuration.Sounds;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import com.tomkeuper.bedwars.shop.ShopCache;
+import com.tomkeuper.bedwars.support.ae.AdvancedEnchantmentsSupport;
 import com.tomkeuper.bedwars.support.paper.PaperSupport;
 import lombok.Getter;
 import org.bukkit.*;
@@ -118,6 +119,9 @@ public class BedWarsTeam implements ITeam {
     // Enchantments for armors
     @Getter
     private List<TeamEnchant> armorsEnchantments = new ArrayList<>();
+
+    // Custom AdvancedEnchantments for armors
+    private final List<CustomEnchant> customArmorEnchantments = new ArrayList<>();
 
     // Used for show/ hide bed hologram
     @Getter
@@ -480,20 +484,33 @@ public class BedWarsTeam implements ITeam {
                 p.updateInventory();
             }
         }
-        if (!getArmorsEnchantments().isEmpty()) {
-            for (ItemStack i : p.getInventory().getArmorContents()) {
+        if (!getArmorsEnchantments().isEmpty() || !customArmorEnchantments.isEmpty()) {
+            ItemStack[] armor = p.getInventory().getArmorContents();
+            boolean modified = false;
+            for (int idx = 0; idx < armor.length; idx++) {
+                ItemStack i = armor[idx];
                 if (i == null) continue;
                 if (nms.isArmor(i)) {
-                    ItemMeta im = i.getItemMeta();
-                    for (TeamEnchant e : getArmorsEnchantments()) {
-                        if (canApplyArmorEnchantment(i, e.getEnchantment())) {
-                            im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                    if (!getArmorsEnchantments().isEmpty()) {
+                        ItemMeta im = i.getItemMeta();
+                        for (TeamEnchant e : getArmorsEnchantments()) {
+                            if (canApplyArmorEnchantment(i, e.getEnchantment())) {
+                                im.addEnchant(e.getEnchantment(), e.getAmplifier(), true);
+                            }
                         }
+                        i.setItemMeta(im);
                     }
-                    i.setItemMeta(im);
+                    if (!customArmorEnchantments.isEmpty()) {
+                        i = applyCustomArmorEnchantments(i);
+                        armor[idx] = i;
+                        modified = true;
+                    }
                 }
-                p.updateInventory();
             }
+            if (modified) {
+                p.getInventory().setArmorContents(armor);
+            }
+            p.updateInventory();
         }
         Bukkit.getPluginManager().callEvent(new PlayerReSpawnEvent(p, getArena(), this));
         nms.sendPlayerSpawnPackets(p, getArena());
@@ -762,7 +779,75 @@ public class BedWarsTeam implements ITeam {
         if (enchantment.equals(Enchantment.PROTECTION_FALL) || enchantment.equals(Enchantment.DEPTH_STRIDER)) {
             return item.getType().name().endsWith("_BOOTS");
         }
+        if (enchantment.equals(Enchantment.WATER_WORKER)) {
+            return item.getType().name().endsWith("_HELMET");
+        }
         return true;
+    }
+
+    public void addCustomArmorEnchantment(String enchantName, int level, String slotSuffix) {
+        if (enchantName == null || enchantName.isEmpty() || level <= 0) return;
+        customArmorEnchantments.removeIf(ce -> ce.name.equalsIgnoreCase(enchantName));
+        customArmorEnchantments.add(new CustomEnchant(enchantName, level, slotSuffix));
+        for (Player p : getMembers()) {
+            ItemStack[] armor = p.getInventory().getArmorContents();
+            boolean modified = false;
+            for (int idx = 0; idx < armor.length; idx++) {
+                ItemStack i = armor[idx];
+                if (i == null) continue;
+                if (nms.isArmor(i) && matchesArmorSlot(i, slotSuffix)) {
+                    armor[idx] = AdvancedEnchantmentsSupport.applyEnchant(i, enchantName, level);
+                    modified = true;
+                }
+            }
+            if (modified) {
+                p.getInventory().setArmorContents(armor);
+                p.updateInventory();
+            }
+        }
+
+        // #274
+        Bukkit.getScheduler().runTaskLater(BedWars.plugin, () -> {
+            for (Player m : getMembers()) {
+                if (m.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                    for (Player p : getArena().getPlayers()) {
+                        BedWars.nms.hideArmor(m, p);
+                    }
+                    for (Player p : getArena().getSpectators()) {
+                        BedWars.nms.hideArmor(m, p);
+                    }
+                }
+            }
+        }, 20L);
+    }
+
+    public ItemStack applyCustomArmorEnchantments(ItemStack item) {
+        if (item == null || customArmorEnchantments.isEmpty()) return item;
+        ItemStack result = item;
+        for (CustomEnchant ce : customArmorEnchantments) {
+            if (matchesArmorSlot(result, ce.slotSuffix)) {
+                result = AdvancedEnchantmentsSupport.applyEnchant(result, ce.name, ce.level);
+            }
+        }
+        return result;
+    }
+
+    private static boolean matchesArmorSlot(ItemStack item, String slotSuffix) {
+        if (item == null) return false;
+        if (slotSuffix == null || slotSuffix.isEmpty()) return true;
+        return item.getType().name().endsWith(slotSuffix);
+    }
+
+    private static final class CustomEnchant {
+        final String name;
+        final int level;
+        final String slotSuffix;
+
+        CustomEnchant(String name, int level, String slotSuffix) {
+            this.name = name;
+            this.level = level;
+            this.slotSuffix = slotSuffix;
+        }
     }
 
     /**

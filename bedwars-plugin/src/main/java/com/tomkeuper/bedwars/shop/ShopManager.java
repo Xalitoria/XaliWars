@@ -177,7 +177,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     0, 4, "", "", "", false);
 
             addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 22, "tier1",
-                    "SANDSTONE", 0, 12, false, 16, "iron", false, false);
+                    "SANDSTONE", 0, 12, false, 8, "gold", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "tier1", "sandstone",
                     "SANDSTONE", 0, 12, "", "", "", false);
 
@@ -432,11 +432,19 @@ public class ShopManager extends ConfigManager implements IShopManager {
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 22, "tier1",
-                        "SANDSTONE", 0, 12, false, 16, "iron", false, false);
+                        "SANDSTONE", 0, 12, false, 8, "gold", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "tier1", "sandstone",
                         "SANDSTONE", 0, 12, "", "", "", false);
             } else {
                 getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 22);
+                String sandstoneCostPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String sandstoneCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(sandstoneCostPath) == 16 && "iron".equalsIgnoreCase(getYml().getString(sandstoneCurrencyPath))) {
+                    getYml().set(sandstoneCostPath, 8);
+                    getYml().set(sandstoneCurrencyPath, "gold");
+                }
             }
             if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone")) {
                 getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 23);
@@ -720,7 +728,7 @@ public class ShopManager extends ConfigManager implements IShopManager {
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".creeper-egg")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "creeper-egg", 38, "tier1",
-                        "CREEPER_SPAWN_EGG", 0, 1, false, 12, "gold", false, false);
+                        "CREEPER_SPAWN_EGG", 0, 1, false, 16, "gold", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "creeper-egg", "tier1", "creeper-egg",
                         "CREEPER_SPAWN_EGG", 0, 1, "", "", "", false);
             } else {
@@ -728,8 +736,9 @@ public class ShopManager extends ConfigManager implements IShopManager {
                         + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
                 String creeperCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".creeper-egg."
                         + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
-                if (getYml().getInt(creeperCostPath) == 8 && "gold".equalsIgnoreCase(getYml().getString(creeperCurrencyPath))) {
-                    getYml().set(creeperCostPath, 12);
+                int existingCreeperCost = getYml().getInt(creeperCostPath);
+                if ((existingCreeperCost == 8 || existingCreeperCost == 12) && "gold".equalsIgnoreCase(getYml().getString(creeperCurrencyPath))) {
+                    getYml().set(creeperCostPath, 16);
                 }
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ice-bridge")) {
@@ -985,7 +994,14 @@ public class ShopManager extends ConfigManager implements IShopManager {
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "%bw_color%Packed Ice",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "%bw_color%Sandstone",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        String sandstoneLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS).replace("%content%", "sandstone");
+        for (Language lang : Language.getLanguages()) {
+            java.util.List<String> existingLore = lang.getYml().getStringList(sandstoneLorePath);
+            if (existingLore != null && existingLore.contains("&7Solid block to defend your bed.")) {
+                lang.set(sandstoneLorePath, java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+            }
+        }
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "%bw_color%Netherite Sword",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "mace", "%bw_color%Mace",

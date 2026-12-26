@@ -33,7 +33,9 @@ import com.tomkeuper.bedwars.arena.team.BedWarsTeam;
 import com.tomkeuper.bedwars.listeners.chat.ChatFormatting;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
@@ -97,6 +99,27 @@ public class ResourceChestFeature implements Listener {
         if (type == Material.DIAMOND) return amount == 1 ? "Diamond" : "Diamonds";
         if (type == Material.EMERALD) return amount == 1 ? "Emerald" : "Emeralds";
         return type.name();
+    }
+
+    private static void playChestSound(Player player, Block block, boolean isEnderChest) {
+        String[] candidates = isEnderChest
+                ? new String[]{"BLOCK_ENDER_CHEST_CLOSE", "BLOCK_ENDERCHEST_CLOSE", "BLOCK_CHEST_CLOSE", "CHEST_CLOSE"}
+                : new String[]{"BLOCK_CHEST_CLOSE", "CHEST_CLOSE"};
+        Sound sound = null;
+        for (String name : candidates) {
+            try {
+                sound = Sound.valueOf(name);
+                break;
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        if (sound == null) return;
+        Location loc = block != null ? block.getLocation().add(0.5, 0.5, 0.5) : player.getLocation();
+        if (loc.getWorld() != null) {
+            loc.getWorld().playSound(loc, sound, 0.7f, 1.0f);
+        } else {
+            player.playSound(loc, sound, 0.7f, 1.0f);
+        }
     }
 
     private static void sendChatMessage(Player player, String msg) {
@@ -178,6 +201,7 @@ public class ResourceChestFeature implements Listener {
         int inserted = safeDeposit(event.getPlayer(), event.getItem(), event.getTargetInventory());
 
         if (inserted > 0) {
+            playChestSound(player, block, isEnderChest);
             int total = countMaterial(event.getTargetInventory(), depositedType);
             String color = getCurrencyColor(depositedType);
             String currencyName = getCurrencyName(depositedType, inserted);

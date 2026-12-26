@@ -441,7 +441,7 @@ public class English extends Language {
         addContentMessages(yml, "wood", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Wood", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "pointed-dripstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Pointed Dripstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "packed-ice", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Packed Ice", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        addContentMessages(yml, "sandstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Sandstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "sandstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Sandstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_MELEE, "&8Melee", "&aMelee", Collections.singletonList("&eClick to view!"));
 
@@ -569,12 +569,23 @@ public class English extends Language {
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-2"), "%bw_color%Agile Boots II");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-3"), "%bw_color%Agile Boots III");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-4"), "%bw_color%Agile Boots IV");
-        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots"),
-                Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
-                        "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
-                        "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
-                        "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
-                        "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", ""));
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-5"), "%bw_color%Agile Boots V");
+        String bootsLorePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots");
+        List<String> legacyBootsLore = Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
+                "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", "");
+        List<String> bootsLore = Arrays.asList("&7Your team permanently gains", "&7Feather Falling, Depth Strider,", "&7and Gears on boots!", "",
+                "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}",
+                "{tier_5_color}Tier 5: Feather Falling II, Depth Strider II & Gears I, &b{tier_5_cost} {tier_5_currency}", "");
+        if (legacyBootsLore.equals(yml.getStringList(bootsLorePath))) {
+            yml.set(bootsLorePath, bootsLore);
+        }
+        yml.addDefault(bootsLorePath, bootsLore);
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "armor").replace("%bw_tier%", "tier-1"), "%bw_color%Reinforced Armor I");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "armor"),
                 Arrays.asList("&7Your team permanently gains", "&7Protection on all armor pieces!", "", "{tier_1_color}Tier 1: Protection I, &b{tier_1_cost} {tier_1_currency}",
@@ -585,10 +596,19 @@ public class English extends Language {
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "armor").replace("%bw_tier%", "tier-3"), "%bw_color%Reinforced Armor III");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "armor").replace("%bw_tier%", "tier-4"), "%bw_color%Reinforced Armor IV");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "miner").replace("%bw_tier%", "tier-1"), "%bw_color%Maniac Miner I");
-        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "miner"),
-                Arrays.asList("&7All players on your team", "&7permanently gain Haste.", "", "{tier_1_color}Tier 1: Haste I, &b{tier_1_cost} {tier_1_currency}",
-                        "{tier_2_color}Tier 2: Haste II, &b{tier_2_cost} {tier_2_currency}", ""));
+        String minerLorePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "miner");
+        List<String> legacyMinerLore = Arrays.asList("&7All players on your team", "&7permanently gain Haste.", "", "{tier_1_color}Tier 1: Haste I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Haste II, &b{tier_2_cost} {tier_2_currency}", "");
+        List<String> minerLore = Arrays.asList("&7All players on your team", "&7permanently gain Haste and", "&7Aqua Affinity on helmets.", "",
+                "{tier_1_color}Tier 1: Haste I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Haste II, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Haste II & Aqua Affinity I, &b{tier_3_cost} {tier_3_currency}", "");
+        if (legacyMinerLore.equals(yml.getStringList(minerLorePath))) {
+            yml.set(minerLorePath, minerLore);
+        }
+        yml.addDefault(minerLorePath, minerLore);
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "miner").replace("%bw_tier%", "tier-2"), "%bw_color%Maniac Miner II");
+        yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "miner").replace("%bw_tier%", "tier-3"), "%bw_color%Maniac Miner III");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "heal-pool").replace("%bw_tier%", "tier-1"), "%bw_color%Heal Pool");
         yml.addDefault(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "heal-pool"),
                 Arrays.asList("&7Creates a Regeneration field", "&7around yor base!", "", "{tier_1_color}Cost: &b{tier_1_cost} {tier_1_currency}", ""));

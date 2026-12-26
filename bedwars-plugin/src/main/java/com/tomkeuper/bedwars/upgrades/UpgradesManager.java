@@ -81,12 +81,37 @@ public class UpgradesManager {
         Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-2"), "%bw_color%Agile Boots II");
         Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-3"), "%bw_color%Agile Boots III");
         Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-4"), "%bw_color%Agile Boots IV");
-        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots"),
-                Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
-                        "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
-                        "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
-                        "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
-                        "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", ""));
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "boots").replace("%bw_tier%", "tier-5"), "%bw_color%Agile Boots V");
+        List<String> legacyBootsLore = Arrays.asList("&7Your team permanently gains", "&7Feather Falling and Depth Strider", "&7on boots!", "",
+                "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}", "");
+        List<String> bootsLore = Arrays.asList("&7Your team permanently gains", "&7Feather Falling, Depth Strider,", "&7and Gears on boots!", "",
+                "{tier_1_color}Tier 1: Feather Falling I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Feather Falling I & Depth Strider I, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Feather Falling II & Depth Strider I, &b{tier_3_cost} {tier_3_currency}",
+                "{tier_4_color}Tier 4: Feather Falling II & Depth Strider II, &b{tier_4_cost} {tier_4_currency}",
+                "{tier_5_color}Tier 5: Feather Falling II, Depth Strider II & Gears I, &b{tier_5_cost} {tier_5_currency}", "");
+        String bootsLorePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "boots");
+        Language.saveIfNotExists(bootsLorePath, bootsLore);
+        Language.saveIfNotExists(Messages.UPGRADES_UPGRADE_TIER_ITEM_NAME.replace("%bw_name%", "miner").replace("%bw_tier%", "tier-3"), "%bw_color%Maniac Miner III");
+        List<String> legacyMinerLore = Arrays.asList("&7All players on your team", "&7permanently gain Haste.", "",
+                "{tier_1_color}Tier 1: Haste I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Haste II, &b{tier_2_cost} {tier_2_currency}", "");
+        List<String> minerLore = Arrays.asList("&7All players on your team", "&7permanently gain Haste and", "&7Aqua Affinity on helmets.", "",
+                "{tier_1_color}Tier 1: Haste I, &b{tier_1_cost} {tier_1_currency}",
+                "{tier_2_color}Tier 2: Haste II, &b{tier_2_cost} {tier_2_currency}",
+                "{tier_3_color}Tier 3: Haste II & Aqua Affinity I, &b{tier_3_cost} {tier_3_currency}", "");
+        String minerLorePath = Messages.UPGRADES_UPGRADE_TIER_ITEM_LORE.replace("%bw_name%", "miner");
+        for (Language lang : Language.getLanguages()) {
+            if (legacyBootsLore.equals(lang.getYml().getStringList(bootsLorePath))) {
+                lang.set(bootsLorePath, bootsLore);
+            }
+            if (legacyMinerLore.equals(lang.getYml().getStringList(minerLorePath))) {
+                lang.set(minerLorePath, minerLore);
+            }
+        }
 
         String name;
         for (String index : upgrades.getYml().getConfigurationSection("").getKeys(false)) {

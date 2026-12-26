@@ -44,6 +44,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TNTPrimed;
@@ -596,13 +597,15 @@ public class BreakPlace implements Listener {
                 if (e.getEntity().getType() == EntityType.ENDER_DRAGON && a.isAllowEnderDragonDestroy()) {
                     return;
                 }
+                boolean isTntOrCreeper = e.getEntity() instanceof TNTPrimed || e.getEntity() instanceof Creeper;
                 Location explosionSource = e.getLocation(); // The block where the explosion started
                 e.blockList().removeIf(b ->
                         a.isProtected(b.getLocation()) ||
                                 a.isTeamBed(b.getLocation()) ||
-                                (!a.isBlockPlaced(b) && !a.isAllowMapBreak())||
-                                isProtectedByBlastResistanceClose(b, explosionSource) ||
-                                isProtectedByBlastResistance(b, explosionSource)
+                                (!a.isBlockPlaced(b) && !a.isAllowMapBreak()) ||
+                                (isTntOrCreeper && isSandstone(b)) ||
+                                isProtectedByBlastResistanceClose(b, explosionSource, isTntOrCreeper) ||
+                                isProtectedByBlastResistance(b, explosionSource, isTntOrCreeper)
                 );
             }
         }
@@ -620,13 +623,17 @@ public class BreakPlace implements Listener {
                     a.isProtected(b.getLocation()) ||
                             a.isTeamBed(b.getLocation()) ||
                             (!a.isBlockPlaced(b) && !a.isAllowMapBreak()) ||
-                            isProtectedByBlastResistanceClose(b, explosionSource) ||
-                            isProtectedByBlastResistance(b, explosionSource)
+                            isProtectedByBlastResistanceClose(b, explosionSource, false) ||
+                            isProtectedByBlastResistance(b, explosionSource, false)
             );
         }
     }
 
-    private boolean isProtectedByBlastResistance(Block targetBlock, Location explosionLoc) {
+    private boolean isSandstone(Block block) {
+        return block != null && block.getType() == Material.SANDSTONE;
+    }
+
+    private boolean isProtectedByBlastResistance(Block targetBlock, Location explosionLoc, boolean isTntOrCreeper) {
         // Add offset to location vectors, prevent ray from going between blocks
         org.bukkit.util.Vector explosionVec = explosionLoc.toVector().add(new org.bukkit.util.Vector(0.15, 0.15, 0.1));
         org.bukkit.util.Vector targetCenter = targetBlock.getLocation().toVector().add(new org.bukkit.util.Vector(0.2, 0.1, 0.25));
@@ -648,6 +655,9 @@ public class BreakPlace implements Listener {
             if (b.getLocation().equals(targetBlock.getLocation())) continue;
             if (b.getType() == Material.AIR) continue;
 
+            if (isTntOrCreeper && isSandstone(b)) {
+                return true;
+            }
             float resistance = nms.getBlastResistance(b);
             if (resistance >= 20.0F) {
                 return true;
@@ -656,7 +666,7 @@ public class BreakPlace implements Listener {
         return false;
     }
 
-    private boolean isProtectedByBlastResistanceClose(Block target, Location explosionLocation) {
+    private boolean isProtectedByBlastResistanceClose(Block target, Location explosionLocation, boolean isTntOrCreeper) {
         // Get direction from explosion source to target
         org.bukkit.util.Vector direction = explosionLocation.toVector().subtract(target.getLocation().toVector()).normalize();
 
@@ -665,7 +675,7 @@ public class BreakPlace implements Listener {
         Block adjacent = target.getRelative(face);
 
         // Define a blast resistance threshold (e.g., > 20 is strong)
-        return adjacent.getType().isSolid() && nms.getBlastResistance(adjacent) > 20;
+        return adjacent.getType().isSolid() && ((isTntOrCreeper && isSandstone(adjacent)) || nms.getBlastResistance(adjacent) > 20);
     }
 
     private static final BlockFace[] FACES = {
