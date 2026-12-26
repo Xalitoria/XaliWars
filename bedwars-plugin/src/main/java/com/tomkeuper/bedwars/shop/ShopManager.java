@@ -166,45 +166,45 @@ public class ShopManager extends ConfigManager implements IShopManager {
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wool", "tier1", "wool", BedWars.getForCurrentVersion("WOOL", "WOOL", "WHITE_WOOL"),
                     0, 16, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "clay", 20, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 20, "tier1",
+                    "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
+                    "HAY_BLOCK", 0, 16, "", "", "", false);
+
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "clay", 21, "tier1",
                     BedWars.getForCurrentVersion("STAINED_CLAY", "STAINED_CLAY", "ORANGE_TERRACOTTA"), 1, 16, false, 12, "iron", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "clay", "tier1", "clay", BedWars.getForCurrentVersion("STAINED_CLAY", "STAINED_CLAY", "ORANGE_TERRACOTTA"),
                     1, 16, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "glass", 21, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "glass", 22, "tier1",
                     BedWars.getForCurrentVersion("GLASS", "GLASS", "GLASS"), 0, 4, false, 12, "iron", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "glass", "tier1", "glass", BedWars.getForCurrentVersion("GLASS", "GLASS", "GLASS"),
                     0, 4, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 22, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 23, "tier1",
                     "SANDSTONE", 0, 12, false, 8, "gold", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "tier1", "sandstone",
                     "SANDSTONE", 0, 12, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "stone", 23, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "stone", 24, "tier1",
                     BedWars.getForCurrentVersion("ENDER_STONE", "ENDER_STONE", "END_STONE"), 0, 16, false, 24, "iron", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "stone", "tier1", "stone", BedWars.getForCurrentVersion("ENDER_STONE", "ENDER_STONE", "END_STONE"),
                     0, 16, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "ladder", 24, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "ladder", 25, "tier1",
                     BedWars.getForCurrentVersion("LADDER", "LADDER", "LADDER"), 0, 16, false, 4, "iron", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "ladder", "tier1", "ladder", BedWars.getForCurrentVersion("LADDER", "LADDER", "LADDER"),
                     0, 16, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", 25, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", 28, "tier1",
                     BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_PLANKS"), 0, 16, false, 4, "gold", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "wood", "tier1", "wood", BedWars.getForCurrentVersion("WOOD", "WOOD", "OAK_PLANKS"),
                     0, 16, "", "", "", false);
 
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "obsidian", 28, "tier1",
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "obsidian", 29, "tier1",
                     BedWars.getForCurrentVersion("OBSIDIAN", "OBSIDIAN", "OBSIDIAN"), 0, 4, false, 4, "emerald", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "obsidian", "tier1", "obsidian", BedWars.getForCurrentVersion("OBSIDIAN", "OBSIDIAN", "OBSIDIAN"),
                     0, 4, "", "", "", false);
-
-            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 31, "tier1",
-                    "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
-            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
-                    "HAY_BLOCK", 0, 16, "", "", "", false);
             //
 
             //MELEE CATEGORY
@@ -435,13 +435,27 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     getYml().set(woodBuyMat, "OAK_PLANKS");
                 }
             }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 20, "tier1",
+                        "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
+                        "HAY_BLOCK", 0, 16, "", "", "", false);
+            } else {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 20);
+            }
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".clay")) {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".clay." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 21);
+            }
+            if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".glass")) {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".glass." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 22);
+            }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 22, "tier1",
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", 23, "tier1",
                         "SANDSTONE", 0, 12, false, 8, "gold", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "tier1", "sandstone",
                         "SANDSTONE", 0, 12, "", "", "", false);
             } else {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 22);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 23);
                 String sandstoneCostPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone."
                         + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
                 String sandstoneCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".sandstone."
@@ -452,24 +466,24 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 }
             }
             if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone")) {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 23);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".stone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 24);
             }
             if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ladder")) {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ladder." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 24);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ladder." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 25);
             }
             if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wood")) {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wood." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 25);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".wood." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 28);
             }
             if (getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".obsidian")) {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".obsidian." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 28);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".obsidian." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 29);
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", 29, "tier1",
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", 30, "tier1",
                         "POINTED_DRIPSTONE", 0, 4, false, 24, "iron", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "pointed-dripstone", "tier1", "pointed-dripstone",
                         "POINTED_DRIPSTONE", 0, 4, "", "", "", false);
             } else {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 29);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 30);
                 String dripstoneCostPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone."
                         + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
                 String dripstoneCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".pointed-dripstone."
@@ -482,20 +496,12 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".oak-button", null);
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".packed-ice")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", 30, "tier1",
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", 31, "tier1",
                         "PACKED_ICE", 0, 8, false, 8, "iron", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "tier1", "packed-ice",
                         "PACKED_ICE", 0, 8, "", "", "", false);
             } else {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".packed-ice." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 30);
-            }
-            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale")) {
-                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 31, "tier1",
-                        "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
-                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
-                        "HAY_BLOCK", 0, 16, "", "", "", false);
-            } else {
-                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 31);
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".packed-ice." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 31);
             }
         }
 
@@ -756,9 +762,17 @@ public class ShopManager extends ConfigManager implements IShopManager {
             }
             if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ice-bridge")) {
                 addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ice-bridge", 39, "tier1",
-                        "BLUE_ICE", 0, 1, false, 10, "gold", false, false);
+                        "BLUE_ICE", 0, 1, false, 15, "gold", false, false);
                 addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_UTILITY, "ice-bridge", "tier1", "ice-bridge",
                         "BLUE_ICE", 0, 1, "", "", "&bIce Bridge", false);
+            } else {
+                String iceBridgeCostPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ice-bridge."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_COST;
+                String iceBridgeCurrencyPath = ConfigPath.SHOP_PATH_CATEGORY_UTILITY + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".ice-bridge."
+                        + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_TIERS + ".tier1" + ConfigPath.SHOP_CONTENT_TIER_SETTINGS_CURRENCY;
+                if (getYml().getInt(iceBridgeCostPath) == 10 && "gold".equalsIgnoreCase(getYml().getString(iceBridgeCurrencyPath))) {
+                    getYml().set(iceBridgeCostPath, 15);
+                }
             }
         }
 
@@ -1008,13 +1022,23 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "%bw_color%Hay Bale",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for fall damage reduction", "&7when landing from heights!", "", "%bw_quick_buy%", "%bw_buy_status%"));
-        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "%bw_color%Sandstone",
-                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "%bw_color%Blast-Proof Sandstone",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT, Creeper, and", "&7Fireball explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        String sandstoneNamePath = Messages.SHOP_CONTENT_TIER_ITEM_NAME.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS).replace("%content%", "sandstone");
         String sandstoneLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS).replace("%content%", "sandstone");
+        String glassLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS).replace("%content%", "glass");
         for (Language lang : Language.getLanguages()) {
-            java.util.List<String> existingLore = lang.getYml().getStringList(sandstoneLorePath);
-            if (existingLore != null && existingLore.contains("&7Solid block to defend your bed.")) {
-                lang.set(sandstoneLorePath, java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+            if ("%bw_color%Sandstone".equals(lang.getYml().getString(sandstoneNamePath))) {
+                lang.set(sandstoneNamePath, "%bw_color%Blast-Proof Sandstone");
+            }
+            java.util.List<String> existingSandstoneLore = lang.getYml().getStringList(sandstoneLorePath);
+            if (existingSandstoneLore != null && (existingSandstoneLore.contains("&7Solid block to defend your bed.")
+                    || existingSandstoneLore.contains("&7Immune to TNT and Creeper"))) {
+                lang.set(sandstoneLorePath, java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT, Creeper, and", "&7Fireball explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+            }
+            java.util.List<String> existingGlassLore = lang.getYml().getStringList(glassLorePath);
+            if (existingGlassLore != null && existingGlassLore.contains("&7Immune to explosions.")) {
+                lang.set(glassLorePath, java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Fireball", "&7explosions (vulnerable to Creepers).", "", "%bw_quick_buy%", "%bw_buy_status%"));
             }
         }
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_MELEE, "netherite-sword", "%bw_color%Netherite Sword",

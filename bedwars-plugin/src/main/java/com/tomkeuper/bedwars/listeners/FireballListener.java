@@ -299,7 +299,7 @@ public class FireballListener implements Listener {
         if (arena.isTeamBed(b.getLocation()) || BedWars.nms.isBed(type)) return false;
         if (!arena.isBlockPlaced(b) && !arena.isAllowMapBreak()) return false;
         if (explosionProofMaterials.contains(typeName)) return false;
-        if (typeName.contains("GLASS")) return false;
+        if (type == Material.SANDSTONE || typeName.contains("GLASS")) return false;
         return BedWars.nms.getBlastResistance(b) < 20.0F;
     }
 
@@ -317,7 +317,8 @@ public class FireballListener implements Listener {
             current.add(stepVec);
             Block rayBlock = world.getBlockAt(current.getBlockX(), current.getBlockY(), current.getBlockZ());
             if (rayBlock.getLocation().equals(targetBlock.getLocation())) continue;
-            if (rayBlock.getType().toString().contains("GLASS")) {
+            Material rayType = rayBlock.getType();
+            if (rayType == Material.SANDSTONE || rayType.toString().contains("GLASS")) {
                 return true;
             }
         }

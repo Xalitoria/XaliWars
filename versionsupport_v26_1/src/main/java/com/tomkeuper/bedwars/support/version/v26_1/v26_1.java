@@ -418,6 +418,8 @@ public class v26_1 extends VersionSupport {
             field.set(Blocks.END_STONE, endStoneBlast);
             // obsidian
             field.set(Blocks.OBSIDIAN, glassBlast);
+            // blast-proof sandstone (immune to TNT, Creeper, and Fireball explosions)
+            field.set(Blocks.SANDSTONE, glassBlast);
             // standard glass
             field.set(Blocks.GLASS, glassBlast);
 

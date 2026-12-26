@@ -589,7 +589,8 @@ public class BreakPlace implements Listener {
     @EventHandler
     public void onBlow(@NotNull EntityExplodeEvent e) {
         if (e.isCancelled()) return;
-        if (e.blockList().isEmpty()) return;
+        boolean isCreeper = e.getEntity() instanceof Creeper;
+        if (e.blockList().isEmpty() && !isCreeper) return;
 
         IArena a = Arena.getArenaByIdentifier(e.getLocation().getWorld().getName());
         if (a != null) {
@@ -597,15 +598,50 @@ public class BreakPlace implements Listener {
                 if (e.getEntity().getType() == EntityType.ENDER_DRAGON && a.isAllowEnderDragonDestroy()) {
                     return;
                 }
-                boolean isTntOrCreeper = e.getEntity() instanceof TNTPrimed || e.getEntity() instanceof Creeper;
                 Location explosionSource = e.getLocation(); // The block where the explosion started
+
+                // Glass is only immune to TNT and Fireballs; Creepers shatter glass and blast behind it
+                // while still being blocked by Blast-Proof Sandstone and Obsidian.
+                if (isCreeper && explosionSource.getWorld() != null) {
+                    World world = explosionSource.getWorld();
+                    Set<Block> existing = new HashSet<>(e.blockList());
+                    double radius = 3.5;
+                    double radiusSq = radius * radius;
+                    int rCeil = (int) Math.ceil(radius);
+                    int cx = explosionSource.getBlockX();
+                    int cy = explosionSource.getBlockY();
+                    int cz = explosionSource.getBlockZ();
+                    for (int dx = -rCeil; dx <= rCeil; dx++) {
+                        for (int dy = -rCeil; dy <= rCeil; dy++) {
+                            for (int dz = -rCeil; dz <= rCeil; dz++) {
+                                Block b = world.getBlockAt(cx + dx, cy + dy, cz + dz);
+                                if (existing.contains(b)) continue;
+                                Material type = b.getType();
+                                if (type == Material.AIR || b.isLiquid()) continue;
+                                String typeName = type.toString();
+                                if (typeName.equals("CAVE_AIR") || typeName.equals("VOID_AIR")) continue;
+                                double distSq = b.getLocation().add(0.5, 0.5, 0.5).distanceSquared(explosionSource);
+                                if (distSq > radiusSq) continue;
+                                if (a.isProtected(b.getLocation()) || a.isTeamBed(b.getLocation()) || nms.isBed(type)) continue;
+                                if (!a.isBlockPlaced(b) && !a.isAllowMapBreak()) continue;
+                                if (isSandstone(b)) continue;
+                                if (!isGlass(b) && nms.getBlastResistance(b) >= 20.0F) continue;
+                                if (isProtectedByBlastResistanceClose(b, explosionSource, true)
+                                        || isProtectedByBlastResistance(b, explosionSource, true)) continue;
+                                e.blockList().add(b);
+                                existing.add(b);
+                            }
+                        }
+                    }
+                }
+
                 e.blockList().removeIf(b ->
                         a.isProtected(b.getLocation()) ||
                                 a.isTeamBed(b.getLocation()) ||
                                 (!a.isBlockPlaced(b) && !a.isAllowMapBreak()) ||
-                                (isTntOrCreeper && isSandstone(b)) ||
-                                isProtectedByBlastResistanceClose(b, explosionSource, isTntOrCreeper) ||
-                                isProtectedByBlastResistance(b, explosionSource, isTntOrCreeper)
+                                isSandstone(b) ||
+                                isProtectedByBlastResistanceClose(b, explosionSource, isCreeper) ||
+                                isProtectedByBlastResistance(b, explosionSource, isCreeper)
                 );
             }
         }
@@ -623,6 +659,7 @@ public class BreakPlace implements Listener {
                     a.isProtected(b.getLocation()) ||
                             a.isTeamBed(b.getLocation()) ||
                             (!a.isBlockPlaced(b) && !a.isAllowMapBreak()) ||
+                            isSandstone(b) ||
                             isProtectedByBlastResistanceClose(b, explosionSource, false) ||
                             isProtectedByBlastResistance(b, explosionSource, false)
             );
@@ -633,7 +670,20 @@ public class BreakPlace implements Listener {
         return block != null && block.getType() == Material.SANDSTONE;
     }
 
-    private boolean isProtectedByBlastResistance(Block targetBlock, Location explosionLoc, boolean isTntOrCreeper) {
+    private boolean isGlass(Block block) {
+        if (block == null) return false;
+        String name = block.getType().name();
+        return name.equals("GLASS") || name.contains("STAINED_GLASS");
+    }
+
+    private boolean isBlastShieldBlock(Block b, boolean ignoreGlass) {
+        if (b == null || b.getType() == Material.AIR) return false;
+        if (isSandstone(b)) return true;
+        if (ignoreGlass && isGlass(b)) return false;
+        return nms.getBlastResistance(b) >= 20.0F;
+    }
+
+    private boolean isProtectedByBlastResistance(Block targetBlock, Location explosionLoc, boolean ignoreGlass) {
         // Add offset to location vectors, prevent ray from going between blocks
         org.bukkit.util.Vector explosionVec = explosionLoc.toVector().add(new org.bukkit.util.Vector(0.15, 0.15, 0.1));
         org.bukkit.util.Vector targetCenter = targetBlock.getLocation().toVector().add(new org.bukkit.util.Vector(0.2, 0.1, 0.25));
@@ -655,18 +705,14 @@ public class BreakPlace implements Listener {
             if (b.getLocation().equals(targetBlock.getLocation())) continue;
             if (b.getType() == Material.AIR) continue;
 
-            if (isTntOrCreeper && isSandstone(b)) {
-                return true;
-            }
-            float resistance = nms.getBlastResistance(b);
-            if (resistance >= 20.0F) {
+            if (isBlastShieldBlock(b, ignoreGlass)) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean isProtectedByBlastResistanceClose(Block target, Location explosionLocation, boolean isTntOrCreeper) {
+    private boolean isProtectedByBlastResistanceClose(Block target, Location explosionLocation, boolean ignoreGlass) {
         // Get direction from explosion source to target
         org.bukkit.util.Vector direction = explosionLocation.toVector().subtract(target.getLocation().toVector()).normalize();
 
@@ -674,8 +720,8 @@ public class BreakPlace implements Listener {
         BlockFace face = getClosestFace(direction);
         Block adjacent = target.getRelative(face);
 
-        // Define a blast resistance threshold (e.g., > 20 is strong)
-        return adjacent.getType().isSolid() && ((isTntOrCreeper && isSandstone(adjacent)) || nms.getBlastResistance(adjacent) > 20);
+        // Define a blast resistance threshold (e.g., >= 20 is strong)
+        return adjacent.getType().isSolid() && isBlastShieldBlock(adjacent, ignoreGlass);
     }
 
     private static final BlockFace[] FACES = {

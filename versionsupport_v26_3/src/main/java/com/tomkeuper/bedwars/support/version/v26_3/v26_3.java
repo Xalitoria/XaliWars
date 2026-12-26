@@ -50,6 +50,7 @@ public class v26_3 extends v26_1 {
             field.setAccessible(true);
             field.set(Blocks.END_STONE, endStoneBlast);
             field.set(Blocks.OBSIDIAN, glassBlast);
+            field.set(Blocks.SANDSTONE, glassBlast);
             field.set(Blocks.GLASS, glassBlast);
 
             var coloredGlass = new ArrayList<>(Blocks.STAINED_GLASS.asList());
