@@ -768,6 +768,25 @@ public class v26_1 extends VersionSupport {
         player.getInventory().setItemInOffHand(item);
     }
 
+    private static volatile java.lang.reflect.Method asBukkitCopyMethod;
+
+    private static org.bukkit.inventory.ItemStack toBukkitCopy(net.minecraft.world.item.ItemStack nmsItem) {
+        if (asBukkitCopyMethod == null) {
+            for (java.lang.reflect.Method m : CraftItemStack.class.getMethods()) {
+                if (m.getName().equals("asBukkitCopy") && m.getParameterCount() == 1
+                        && m.getParameterTypes()[0].isAssignableFrom(net.minecraft.world.item.ItemStack.class)) {
+                    asBukkitCopyMethod = m;
+                    break;
+                }
+            }
+        }
+        try {
+            return (org.bukkit.inventory.ItemStack) asBukkitCopyMethod.invoke(null, nmsItem);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public boolean supportsNativeSwordBlocking() {
         return true;
@@ -801,7 +820,7 @@ public class v26_1 extends VersionSupport {
                 Optional.empty()
         );
         nmsItem.set(DataComponents.BLOCKS_ATTACKS, blocksAttacks);
-        return CraftItemStack.asBukkitCopy(nmsItem);
+        return toBukkitCopy(nmsItem);
     }
 
     @Override
@@ -810,7 +829,7 @@ public class v26_1 extends VersionSupport {
         net.minecraft.world.item.ItemStack nmsItem = CraftItemStack.asNMSCopy(item);
         if (!nmsItem.has(DataComponents.BLOCKS_ATTACKS)) return item;
         nmsItem.remove(DataComponents.BLOCKS_ATTACKS);
-        return CraftItemStack.asBukkitCopy(nmsItem);
+        return toBukkitCopy(nmsItem);
     }
 
     @Override

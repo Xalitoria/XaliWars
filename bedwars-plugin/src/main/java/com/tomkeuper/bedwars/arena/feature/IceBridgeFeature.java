@@ -177,8 +177,9 @@ public class IceBridgeFeature implements Listener {
         long ready = cooldowns.getOrDefault(player.getUniqueId(), 0L);
         if (tick < ready) {
             long secs = (ready - tick + 19L) / 20L;
-            BedWars.plugin.adventure().player(player).sendActionBar(
-                    ChatFormatting.parseLegacyMini("&cWait " + secs + "s")
+            String unit = secs == 1L ? "second" : "seconds";
+            BedWars.plugin.adventure().player(player).sendMessage(
+                    ChatFormatting.parseLegacyMini("&cYour Ice Bridge is on cooldown! Please wait &e" + secs + " " + unit + "&c.")
             );
             return;
         }
