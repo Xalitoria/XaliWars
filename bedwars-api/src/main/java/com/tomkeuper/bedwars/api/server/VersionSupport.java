@@ -580,6 +580,28 @@ public abstract class VersionSupport {
     }
 
     /**
+     * Whether this server version supports native 1.21.5+ sword blocking via DataComponents.BLOCKS_ATTACKS
+     * (no offhand shield required; renders native sword blocking / Lunar Client 1.7 block-hitting).
+     */
+    public boolean supportsNativeSwordBlocking() {
+        return false;
+    }
+
+    /**
+     * Attach native sword-blocking data component (DataComponents.BLOCKS_ATTACKS) to a sword item.
+     */
+    public ItemStack applySwordBlocking(ItemStack item, double damageReductionPercent) {
+        return item;
+    }
+
+    /**
+     * Remove native sword-blocking data component from a sword item.
+     */
+    public ItemStack removeSwordBlocking(ItemStack item) {
+        return item;
+    }
+
+    /**
      * Register 1.9+ listeners for OldCombatMechanics (hand swap and elytra glide).
      */
     public void registerOldCombatModernListeners(java.util.function.Predicate<Player> disableOffhandCheck,

@@ -46,7 +46,10 @@ import com.tomkeuper.bedwars.support.version.v26_1.hologram.HoloLine;
 import com.tomkeuper.bedwars.support.version.v26_1.hologram.Hologram;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.*;
@@ -54,11 +57,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.bukkit.*;
@@ -761,6 +766,51 @@ public class v26_1 extends VersionSupport {
     public void setOffHandItem(Player player, @Nullable org.bukkit.inventory.ItemStack item) {
         if (player == null) return;
         player.getInventory().setItemInOffHand(item);
+    }
+
+    @Override
+    public boolean supportsNativeSwordBlocking() {
+        return true;
+    }
+
+    @Override
+    public org.bukkit.inventory.ItemStack applySwordBlocking(org.bukkit.inventory.ItemStack item, double damageReductionPercent) {
+        if (item == null || item.getType() == Material.AIR || !isSword(item)) return item;
+        float factor = (float) Math.max(0.0, Math.min(1.0, damageReductionPercent / 100.0));
+        net.minecraft.world.item.ItemStack nmsItem = CraftItemStack.asNMSCopy(item);
+        BlocksAttacks existing = nmsItem.get(DataComponents.BLOCKS_ATTACKS);
+        if (existing != null
+                && existing.blockDelaySeconds() == 0.0F
+                && existing.disableCooldownScale() == 0.0F
+                && !existing.damageReductions().isEmpty()
+                && Math.abs(existing.damageReductions().get(0).factor() - factor) < 0.001F) {
+            return item;
+        }
+        Optional<HolderSet<net.minecraft.world.damagesource.DamageType>> bypassedBy =
+                ((CraftServer) Bukkit.getServer()).getServer().registryAccess()
+                        .lookup(Registries.DAMAGE_TYPE)
+                        .flatMap(reg -> reg.get(DamageTypeTags.BYPASSES_SHIELD))
+                        .map(named -> (HolderSet<net.minecraft.world.damagesource.DamageType>) named);
+        BlocksAttacks blocksAttacks = new BlocksAttacks(
+                0.0F,
+                0.0F,
+                List.of(new BlocksAttacks.DamageReduction(180.0F, Optional.empty(), 0.0F, factor)),
+                new BlocksAttacks.ItemDamageFunction(Float.MAX_VALUE, 0.0F, 0.0F),
+                bypassedBy,
+                Optional.empty(),
+                Optional.empty()
+        );
+        nmsItem.set(DataComponents.BLOCKS_ATTACKS, blocksAttacks);
+        return CraftItemStack.asBukkitCopy(nmsItem);
+    }
+
+    @Override
+    public org.bukkit.inventory.ItemStack removeSwordBlocking(org.bukkit.inventory.ItemStack item) {
+        if (item == null || item.getType() == Material.AIR || !isSword(item)) return item;
+        net.minecraft.world.item.ItemStack nmsItem = CraftItemStack.asNMSCopy(item);
+        if (!nmsItem.has(DataComponents.BLOCKS_ATTACKS)) return item;
+        nmsItem.remove(DataComponents.BLOCKS_ATTACKS);
+        return CraftItemStack.asBukkitCopy(nmsItem);
     }
 
     @Override

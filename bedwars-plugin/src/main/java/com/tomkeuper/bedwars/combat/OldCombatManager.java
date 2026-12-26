@@ -21,10 +21,14 @@
 package com.tomkeuper.bedwars.combat;
 
 import com.tomkeuper.bedwars.BedWars;
+import com.tomkeuper.bedwars.api.arena.GameState;
 import com.tomkeuper.bedwars.api.arena.IArena;
 import com.tomkeuper.bedwars.api.configuration.ConfigPath;
+import com.tomkeuper.bedwars.api.events.gameplay.GameStateChangeEvent;
 import com.tomkeuper.bedwars.api.events.player.PlayerJoinArenaEvent;
 import com.tomkeuper.bedwars.api.events.player.PlayerLeaveArenaEvent;
+import com.tomkeuper.bedwars.api.events.player.PlayerReSpawnEvent;
+import com.tomkeuper.bedwars.api.events.shop.ShopBuyEvent;
 import com.tomkeuper.bedwars.arena.Arena;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -54,6 +58,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
@@ -234,6 +239,43 @@ public final class OldCombatManager implements Listener {
         double targetSpeed = isModuleActiveFor(p, disableAttackCooldown) ? attackSpeed : DEFAULT_MODERN_ATTACK_SPEED;
         BedWars.nms.setAttackSpeed(p, targetSpeed);
         BedWars.nms.setPlayerCollidable(p, !isModuleActiveFor(p, disableCollisions));
+        syncNativeSwordBlocking(p);
+    }
+
+    private void syncNativeSwordBlocking(Player p) {
+        if (p == null || !p.isOnline() || !BedWars.nms.supportsNativeSwordBlocking()) return;
+        boolean enableBlocking = isModuleActiveFor(p, swordBlocking);
+        ItemStack[] contents = p.getInventory().getContents();
+        boolean changed = false;
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack item = contents[slot];
+            if (item == null || item.getType() == Material.AIR || !BedWars.nms.isSword(item)) continue;
+            ItemStack updated = enableBlocking
+                    ? BedWars.nms.applySwordBlocking(item, swordBlockReduction)
+                    : BedWars.nms.removeSwordBlocking(item);
+            if (updated != item) {
+                p.getInventory().setItem(slot, updated);
+                changed = true;
+            }
+        }
+        if (changed) {
+            p.updateInventory();
+        }
+    }
+
+    private void syncNativeSwordBlockingSlot(Player p, int slot) {
+        if (p == null || !p.isOnline() || !BedWars.nms.supportsNativeSwordBlocking()) return;
+        if (slot < 0) return;
+        ItemStack item = p.getInventory().getItem(slot);
+        if (item == null || item.getType() == Material.AIR || !BedWars.nms.isSword(item)) return;
+        boolean enableBlocking = isModuleActiveFor(p, swordBlocking);
+        ItemStack updated = enableBlocking
+                ? BedWars.nms.applySwordBlocking(item, swordBlockReduction)
+                : BedWars.nms.removeSwordBlocking(item);
+        if (updated != item) {
+            p.getInventory().setItem(slot, updated);
+            p.updateInventory();
+        }
     }
 
     // ---- Player lifecycle hooks ----
@@ -260,6 +302,36 @@ public final class OldCombatManager implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
+    public void onBedWarsRespawn(PlayerReSpawnEvent e) {
+        Bukkit.getScheduler().runTask(BedWars.plugin, () -> applyToPlayer(e.getPlayer()));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onGameStateChange(GameStateChangeEvent e) {
+        if (e.getNewState() == GameState.playing) {
+            Bukkit.getScheduler().runTask(BedWars.plugin, () -> {
+                for (Player p : e.getArena().getPlayers()) {
+                    applyToPlayer(p);
+                }
+            });
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onShopBuy(ShopBuyEvent e) {
+        if (!BedWars.nms.supportsNativeSwordBlocking()) return;
+        Bukkit.getScheduler().runTask(BedWars.plugin, () -> syncNativeSwordBlocking(e.getBuyer()));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onItemPickup(PlayerPickupItemEvent e) {
+        if (!BedWars.nms.supportsNativeSwordBlocking()) return;
+        if (e.getItem() != null && BedWars.nms.isSword(e.getItem().getItemStack())) {
+            Bukkit.getScheduler().runTask(BedWars.plugin, () -> syncNativeSwordBlocking(e.getPlayer()));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onArenaLeave(PlayerLeaveArenaEvent e) {
         restoreSwordBlock(e.getPlayer());
         applyToPlayer(e.getPlayer());
@@ -283,8 +355,9 @@ public final class OldCombatManager implements Listener {
             }
         }
 
-        // Sword blocking damage reduction (1.8 style % reduction instead of vanilla 100% shield negation)
-        if (e.getEntity() instanceof Player && isModuleActiveFor((Player) e.getEntity(), swordBlocking)) {
+        // Legacy offhand-shield sword blocking damage reduction (only used when native 1.21.5+ blocks_attacks is unavailable)
+        if (!BedWars.nms.supportsNativeSwordBlocking()
+                && e.getEntity() instanceof Player && isModuleActiveFor((Player) e.getEntity(), swordBlocking)) {
             Player victim = (Player) e.getEntity();
             if (savedOffhands.containsKey(victim.getUniqueId()) && victim.isBlocking()) {
                 if (e.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING)) {
@@ -526,6 +599,12 @@ public final class OldCombatManager implements Listener {
         ItemStack main = BedWars.nms.getItemInHand(p);
         if (main == null || !BedWars.nms.isSword(main)) return;
 
+        // On 1.21.5+ / 26.1 / 26.3, swords block natively via DataComponents.BLOCKS_ATTACKS (no offhand shield)
+        if (BedWars.nms.supportsNativeSwordBlocking()) {
+            syncNativeSwordBlockingSlot(p, p.getInventory().getHeldItemSlot());
+            return;
+        }
+
         Material shieldMat;
         try {
             shieldMat = Material.valueOf("SHIELD");
@@ -596,6 +675,9 @@ public final class OldCombatManager implements Listener {
     @EventHandler
     public void onItemHeldChange(PlayerItemHeldEvent e) {
         restoreSwordBlock(e.getPlayer());
+        if (BedWars.nms.supportsNativeSwordBlocking()) {
+            syncNativeSwordBlockingSlot(e.getPlayer(), e.getNewSlot());
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -713,9 +795,16 @@ public final class OldCombatManager implements Listener {
             restoreSwordBlock(p);
             return;
         }
-        if (!isModuleActiveFor(p, disableOffhand)) return;
+        if (!isModuleActiveFor(p, disableOffhand)) {
+            if (BedWars.nms.supportsNativeSwordBlocking()) {
+                Bukkit.getScheduler().runTask(BedWars.plugin, () -> syncNativeSwordBlocking(p));
+            }
+            return;
+        }
         if (e.getSlot() == 40) {
             e.setCancelled(true);
+        } else if (BedWars.nms.supportsNativeSwordBlocking()) {
+            Bukkit.getScheduler().runTask(BedWars.plugin, () -> syncNativeSwordBlocking(p));
         }
     }
 
