@@ -185,28 +185,52 @@ public class MainConfig extends ConfigManager {
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_CRITICAL_HITS, true);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_FISHING_KNOCKBACK, true);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_FISHING_DAMAGE, 0.01);
-        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, true);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_HORIZONTAL, 0.4);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL, 0.4);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL_LIMIT, 0.4);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_HORIZONTAL, 0.5);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_VERTICAL, 0.1);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_FRICTION, 2.0);
-        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, true);
         yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_REDUCTION, 50.0);
-        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 40);
-        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 10);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, true);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_INTERVAL_MS, 4000);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_AMOUNT, 1.0);
         yml.addDefault(ConfigPath.OLD_COMBAT_OLD_REGEN_EXHAUSTION, 3.0);
-        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, false);
-        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, false);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, true);
+        yml.addDefault(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, true);
+        if (!isFirstTime() && !yml.getBoolean(ConfigPath.OLD_COMBAT_PREFIX + "all-enabled-migrated", false)) {
+            yml.set(ConfigPath.OLD_COMBAT_ENABLED, true);
+            yml.set(ConfigPath.OLD_COMBAT_ATTACK_COOLDOWN_ENABLED, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_SWORD_SWEEP, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_CRITICAL_HITS, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_FISHING_KNOCKBACK, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, true);
+            yml.set(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, true);
+            if (yml.getInt(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 40) == 40) {
+                yml.set(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 10);
+            }
+            yml.set(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, true);
+            yml.set(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, true);
+            yml.set(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, true);
+            yml.set(ConfigPath.OLD_COMBAT_PREFIX + "all-enabled-migrated", true);
+        } else {
+            yml.addDefault(ConfigPath.OLD_COMBAT_PREFIX + "all-enabled-migrated", true);
+        }
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_PERFORMANCE_PAPER_FEATURES, true);
         yml.addDefault(ConfigPath.GENERAL_CONFIGURATION_ENABLE_FOOTSTEPS_ON_INVISIBILITY, true);
 

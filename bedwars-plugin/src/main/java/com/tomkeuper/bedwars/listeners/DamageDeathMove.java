@@ -68,6 +68,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.tomkeuper.bedwars.BedWars.plugin;
 import static com.tomkeuper.bedwars.api.language.Language.getMsg;
@@ -80,6 +82,8 @@ public class DamageDeathMove implements Listener {
     private final double tntDamageSelf;
     private final double tntDamageTeammates;
     private final double tntDamageOthers;
+    private final Map<UUID, Float> trackedFallDistance = new ConcurrentHashMap<>();
+    private final Map<UUID, Float> pendingBedFallDistance = new ConcurrentHashMap<>();
 
     public DamageDeathMove() {
         this.tntJumpStrengthReductionConstant = BedWars.config.getYml().getDouble(ConfigPath.GENERAL_TNT_JUMP_STRENGTH_REDUCTION);
@@ -88,6 +92,69 @@ public class DamageDeathMove implements Listener {
         this.tntDamageSelf = BedWars.config.getYml().getDouble(ConfigPath.GENERAL_TNT_JUMP_DAMAGE_SELF);
         this.tntDamageTeammates = BedWars.config.getYml().getDouble(ConfigPath.GENERAL_TNT_JUMP_DAMAGE_TEAMMATES);
         this.tntDamageOthers = BedWars.config.getYml().getDouble(ConfigPath.GENERAL_TNT_JUMP_DAMAGE_OTHERS);
+    }
+
+    /**
+     * Disables the 50% fall-distance reduction beds grant in modern Minecraft versions (1.12+)
+     * when vanilla still fires a FALL damage event (falls > 6 blocks).
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBedFallDamage(EntityDamageEvent e) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.FALL) return;
+        if (!(e.getEntity() instanceof Player)) return;
+
+        Player player = (Player) e.getEntity();
+        IArena arena = Arena.getArenaByPlayer(player);
+        if (arena == null || arena.getStatus() != GameState.playing) return;
+        if (arena.isSpectator(player) || arena.isReSpawning(player)) return;
+
+        UUID uuid = player.getUniqueId();
+        Float pending = pendingBedFallDistance.remove(uuid);
+        Float tracked = trackedFallDistance.remove(uuid);
+        if (!isLocationOnBed(player.getLocation()) && pending == null) return;
+
+        float fullFall = Math.max(
+                pending != null ? pending : 0f,
+                Math.max(tracked != null ? tracked : 0f, player.getFallDistance())
+        );
+        double safeFall = getSafeFallDistance(player);
+        if (fullFall <= safeFall) return;
+
+        double fullBaseDamage = Math.ceil(fullFall - safeFall);
+        if (fullBaseDamage > e.getDamage()) {
+            e.setDamage(fullBaseDamage);
+        }
+    }
+
+    private static double getSafeFallDistance(Player player) {
+        double safe = 3.0;
+        for (PotionEffect effect : player.getActivePotionEffects()) {
+            if (effect.getType().equals(PotionEffectType.JUMP)) {
+                safe += (effect.getAmplifier() + 1);
+                break;
+            }
+        }
+        return safe;
+    }
+
+    private static boolean isLocationOnBed(Location loc) {
+        if (loc == null || loc.getWorld() == null) return false;
+        org.bukkit.block.Block feet = loc.getBlock();
+        if (feet.isLiquid()) return false;
+        if (BedWars.nms.isBed(feet.getType())) return true;
+        org.bukkit.block.Block below = loc.clone().subtract(0, 0.3, 0).getBlock();
+        return !below.isLiquid() && BedWars.nms.isBed(below.getType());
+    }
+
+    private static boolean resetsFallDistance(Location loc) {
+        if (loc == null || loc.getWorld() == null) return false;
+        org.bukkit.block.Block block = loc.getBlock();
+        if (block.isLiquid()) return true;
+        String name = block.getType().name();
+        return name.equals("LADDER") || name.equals("VINE") || name.contains("WEB")
+                || name.equals("SWEET_BERRY_BUSH") || name.equals("POWDER_SNOW")
+                || name.equals("TWISTING_VINES") || name.equals("WEEPING_VINES")
+                || name.equals("SCAFFOLDING");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -765,6 +832,8 @@ public class DamageDeathMove implements Listener {
         // reset last damager
         LastHit lastHit = LastHit.getLastHit(victim);
         if (lastHit != null) lastHit.setDamager(null);
+        trackedFallDistance.remove(victim.getUniqueId());
+        pendingBedFallDistance.remove(victim.getUniqueId());
 
         if (victimsTeam.isBedDestroyed() && victimsTeam.getSize() == 1 && arena.getConfig().getBoolean(ConfigPath.ARENA_DISABLE_GENERATOR_FOR_EMPTY_TEAMS)) {
             for (IGenerator g : victimsTeam.getGenerators()) g.disable();
@@ -865,6 +934,46 @@ public class DamageDeathMove implements Listener {
                 if (a.getStatus() == GameState.playing) {
                     if (player.getLocation().getBlockY() <= a.getYKillHeight()) {
                         BedWars.nms.voidKill(player);
+                    }
+                    // Track fall distance to disable modern bed fall-damage reduction (including 3..6 block falls
+                    // where vanilla halves fallDistance below 3.0 and skips firing EntityDamageEvent completely)
+                    UUID uuid = player.getUniqueId();
+                    Location from = e.getFrom();
+                    Location to = e.getTo();
+                    if (to != null) {
+                        if (resetsFallDistance(to) || player.isFlying()) {
+                            trackedFallDistance.remove(uuid);
+                            pendingBedFallDistance.remove(uuid);
+                        } else if (to.getY() < from.getY()) {
+                            float stepDelta = (float) (from.getY() - to.getY());
+                            float prevTracked = trackedFallDistance.getOrDefault(uuid, 0f);
+                            float currentFall = Math.max(player.getFallDistance(), prevTracked) + stepDelta;
+                            trackedFallDistance.put(uuid, currentFall);
+
+                            double safeFall = getSafeFallDistance(player);
+                            if (currentFall > safeFall && isLocationOnBed(to) && !pendingBedFallDistance.containsKey(uuid)) {
+                                final float fallAtImpact = currentFall;
+                                pendingBedFallDistance.put(uuid, fallAtImpact);
+                                Bukkit.getScheduler().runTask(plugin, () -> {
+                                    Float remaining = pendingBedFallDistance.remove(uuid);
+                                    if (remaining == null) return; // Already handled by onBedFallDamage
+                                    trackedFallDistance.remove(uuid);
+                                    if (!player.isOnline() || player.isDead()) return;
+                                    IArena currentArena = Arena.getArenaByPlayer(player);
+                                    if (currentArena == null || currentArena.getStatus() != GameState.playing) return;
+                                    if (currentArena.isSpectator(player) || currentArena.isReSpawning(player)) return;
+                                    if (resetsFallDistance(player.getLocation())) return;
+                                    double safe = getSafeFallDistance(player);
+                                    if (remaining > safe) {
+                                        BedWars.nms.applyFallDamage(player, Math.ceil(remaining - safe));
+                                    }
+                                });
+                            }
+                        } else if (to.getY() > from.getY() || player.isOnGround()) {
+                            if (!pendingBedFallDistance.containsKey(uuid)) {
+                                trackedFallDistance.remove(uuid);
+                            }
+                        }
                     }
                     if (e.getFrom() != e.getTo()) {
                         Arena.afkCheck.remove(player.getUniqueId());

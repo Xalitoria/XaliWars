@@ -261,6 +261,15 @@ public abstract class VersionSupport {
     public abstract void voidKill(Player p);
 
     /**
+     * Apply fall damage with a FALL damage source so armor/feather-falling enchantments
+     * and fall death attribution work identically to vanilla fall damage.
+     */
+    public void applyFallDamage(Player p, double amount) {
+        if (p == null || amount <= 0) return;
+        p.damage(amount);
+    }
+
+    /**
      * Hide player armor to a player
      */
     public abstract void hideArmor(Player victim, Player receiver);

@@ -28,9 +28,11 @@ import com.tomkeuper.bedwars.api.events.player.PlayerLeaveArenaEvent;
 import com.tomkeuper.bedwars.arena.Arena;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.FishHook;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -39,11 +41,15 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
@@ -67,6 +73,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class OldCombatManager implements Listener {
 
     private static final double DEFAULT_MODERN_ATTACK_SPEED = 4.0;
+    private static final String TEMP_SHIELD_TAG = "OCM_TEMP_SHIELD";
     private static OldCombatManager instance;
 
     private boolean enabled;
@@ -109,7 +116,7 @@ public final class OldCombatManager implements Listener {
         loadConfig();
         Bukkit.getPluginManager().registerEvents(this, BedWars.plugin);
         BedWars.nms.registerOldCombatModernListeners(
-                p -> isModuleActiveFor(p, disableOffhand),
+                p -> isModuleActiveFor(p, disableOffhand) || savedOffhands.containsKey(p.getUniqueId()),
                 p -> isModuleActiveFor(p, disableElytra)
         );
         applyToAllOnline();
@@ -182,28 +189,28 @@ public final class OldCombatManager implements Listener {
         this.oldCriticalHits = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_CRITICAL_HITS, true);
         this.oldFishingKnockback = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_FISHING_KNOCKBACK, true);
         this.fishingDamage = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_FISHING_DAMAGE, 0.01);
-        this.oldToolDamage = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, false);
-        this.oldSharpness = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, false);
-        this.oldPlayerKnockback = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, false);
+        this.oldToolDamage = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_TOOL_DAMAGE, true);
+        this.oldSharpness = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_SHARPNESS, true);
+        this.oldPlayerKnockback = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_ENABLED, true);
         this.kbHorizontal = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_HORIZONTAL, 0.4);
         this.kbVertical = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL, 0.4);
         this.kbVerticalLimit = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_VERTICAL_LIMIT, 0.4);
         this.kbExtraHorizontal = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_HORIZONTAL, 0.5);
         this.kbExtraVertical = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_EXTRA_VERTICAL, 0.1);
         this.kbFriction = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_KNOCKBACK_FRICTION, 2.0);
-        this.swordBlocking = yml.getBoolean(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, false);
+        this.swordBlocking = yml.getBoolean(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_ENABLED, true);
         this.swordBlockReduction = Math.max(0.0, Math.min(100.0, yml.getDouble(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_REDUCTION, 50.0)));
-        this.swordBlockRestoreTicks = Math.max(5, yml.getInt(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 40));
-        this.oldGoldenApples = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, false);
-        this.oldPlayerRegen = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, false);
+        this.swordBlockRestoreTicks = Math.max(4, yml.getInt(ConfigPath.OLD_COMBAT_SWORD_BLOCKING_RESTORE_TICKS, 10));
+        this.oldGoldenApples = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_GOLDEN_APPLES, true);
+        this.oldPlayerRegen = yml.getBoolean(ConfigPath.OLD_COMBAT_OLD_REGEN_ENABLED, true);
         this.regenIntervalMs = Math.max(500L, yml.getLong(ConfigPath.OLD_COMBAT_OLD_REGEN_INTERVAL_MS, 4000L));
         this.regenAmount = yml.getDouble(ConfigPath.OLD_COMBAT_OLD_REGEN_AMOUNT, 1.0);
         this.regenExhaustion = (float) yml.getDouble(ConfigPath.OLD_COMBAT_OLD_REGEN_EXHAUSTION, 3.0);
-        this.disableEnderPearlCooldown = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, false);
-        this.disableOffhand = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, false);
-        this.disableCollisions = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, false);
-        this.disableElytra = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, false);
-        this.disableShieldCrafting = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, false);
+        this.disableEnderPearlCooldown = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_ENDERPEARL_COOLDOWN, true);
+        this.disableOffhand = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_OFFHAND, true);
+        this.disableCollisions = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_COLLISIONS, true);
+        this.disableElytra = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_ELYTRA, true);
+        this.disableShieldCrafting = yml.getBoolean(ConfigPath.OLD_COMBAT_DISABLE_SHIELD_CRAFTING, true);
     }
 
     private boolean isActiveFor(Player player) {
@@ -238,6 +245,7 @@ public final class OldCombatManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorldChange(PlayerChangedWorldEvent e) {
+        restoreSwordBlock(e.getPlayer());
         applyToPlayer(e.getPlayer());
     }
 
@@ -275,10 +283,13 @@ public final class OldCombatManager implements Listener {
             }
         }
 
-        // Sword blocking damage reduction
+        // Sword blocking damage reduction (1.8 style % reduction instead of vanilla 100% shield negation)
         if (e.getEntity() instanceof Player && isModuleActiveFor((Player) e.getEntity(), swordBlocking)) {
             Player victim = (Player) e.getEntity();
             if (savedOffhands.containsKey(victim.getUniqueId()) && victim.isBlocking()) {
+                if (e.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING)) {
+                    e.setDamage(EntityDamageEvent.DamageModifier.BLOCKING, 0.0);
+                }
                 double factor = 1.0 - (swordBlockReduction / 100.0);
                 e.setDamage(Math.max(0.0, e.getDamage() * factor));
             }
@@ -489,13 +500,28 @@ public final class OldCombatManager implements Listener {
         hitPlayer.setVelocity(kb);
     }
 
-    // ---- Sword blocking ----
+    // ---- Sword blocking / automatic shield for block-hitting ----
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.LOW)
     public void onSwordBlockInteract(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
-        Player p = e.getPlayer();
-        if (!isModuleActiveFor(p, swordBlocking)) return;
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && isInteractiveBlock(e.getClickedBlock())) return;
+        activateSwordBlock(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onSwordBlockInteractEntity(PlayerInteractEntityEvent e) {
+        Entity target = e.getRightClicked();
+        if (target == null || target.hasMetadata("NPC")) return;
+        // Activate shield when block-hitting combat targets (real players or hostile mobs), never shop NPCs
+        if (!(target instanceof LivingEntity)) return;
+        String typeName = target.getType().name();
+        if (typeName.equals("VILLAGER") || typeName.equals("ARMOR_STAND") || typeName.equals("WANDERING_TRADER")) return;
+        activateSwordBlock(e.getPlayer());
+    }
+
+    private void activateSwordBlock(Player p) {
+        if (p == null || !isModuleActiveFor(p, swordBlocking)) return;
 
         ItemStack main = BedWars.nms.getItemInHand(p);
         if (main == null || !BedWars.nms.isSword(main)) return;
@@ -507,23 +533,90 @@ public final class OldCombatManager implements Listener {
             return;
         }
 
-        ItemStack offhand = BedWars.nms.getOffHandItem(p);
         if (!savedOffhands.containsKey(p.getUniqueId())) {
-            if (offhand != null && offhand.getType() != Material.AIR) return;
-            savedOffhands.put(p.getUniqueId(), new ItemStack(Material.AIR));
-            BedWars.nms.setOffHandItem(p, new ItemStack(shieldMat));
+            ItemStack offhand = BedWars.nms.getOffHandItem(p);
+            ItemStack toSave = (offhand != null && offhand.getType() != Material.AIR && !isTempShield(offhand))
+                    ? offhand.clone()
+                    : new ItemStack(Material.AIR);
+            savedOffhands.put(p.getUniqueId(), toSave);
+            ItemStack tempShield = BedWars.nms.setTag(new ItemStack(shieldMat), TEMP_SHIELD_TAG, "true");
+            BedWars.nms.setOffHandItem(p, tempShield);
+            p.updateInventory();
         }
 
         BukkitTask existing = swordBlockTasks.remove(p.getUniqueId());
         if (existing != null) existing.cancel();
 
-        BukkitTask task = Bukkit.getScheduler().runTaskLater(BedWars.plugin, () -> restoreSwordBlock(p), swordBlockRestoreTicks);
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(BedWars.plugin, () -> {
+            if (!p.isOnline() || !savedOffhands.containsKey(p.getUniqueId())) {
+                restoreSwordBlock(p);
+                return;
+            }
+            ItemStack held = BedWars.nms.getItemInHand(p);
+            if (held == null || !BedWars.nms.isSword(held)) {
+                restoreSwordBlock(p);
+                return;
+            }
+            if (!p.isBlocking()) {
+                restoreSwordBlock(p);
+            }
+        }, swordBlockRestoreTicks, 2L);
         swordBlockTasks.put(p.getUniqueId(), task);
+    }
+
+    private static boolean isTempShield(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) return false;
+        if (!item.getType().name().equals("SHIELD")) return false;
+        return "true".equals(BedWars.nms.getTag(item, TEMP_SHIELD_TAG));
+    }
+
+    private static boolean isInteractiveBlock(Block block) {
+        if (block == null) return false;
+        String name = block.getType().name();
+        return name.contains("CHEST")
+                || name.contains("DOOR")
+                || name.contains("GATE")
+                || name.contains("BUTTON")
+                || name.contains("LEVER")
+                || name.contains("SIGN")
+                || name.contains("ANVIL")
+                || name.contains("FURNACE")
+                || name.contains("CRAFTING")
+                || name.equals("WORKBENCH")
+                || name.contains("ENCHANT")
+                || name.contains("BREWING")
+                || name.contains("HOPPER")
+                || name.contains("DISPENSER")
+                || name.contains("DROPPER")
+                || name.contains("BARREL")
+                || name.contains("SHULKER")
+                || name.contains("BED");
     }
 
     @EventHandler
     public void onItemHeldChange(PlayerItemHeldEvent e) {
         restoreSwordBlock(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSwordBlockDeath(PlayerDeathEvent e) {
+        restoreSwordBlock(e.getEntity());
+        e.getDrops().removeIf(OldCombatManager::isTempShield);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSwordBlockDrop(PlayerDropItemEvent e) {
+        if (isTempShield(e.getItemDrop().getItemStack())) {
+            e.setCancelled(true);
+            restoreSwordBlock(e.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSwordBlockInventoryOpen(InventoryOpenEvent e) {
+        if (e.getPlayer() instanceof Player) {
+            restoreSwordBlock((Player) e.getPlayer());
+        }
     }
 
     private void restoreSwordBlock(Player p) {
@@ -533,6 +626,7 @@ public final class OldCombatManager implements Listener {
         ItemStack saved = savedOffhands.remove(p.getUniqueId());
         if (saved != null && p.isOnline()) {
             BedWars.nms.setOffHandItem(p, saved);
+            p.updateInventory();
         }
     }
 
@@ -614,6 +708,11 @@ public final class OldCombatManager implements Listener {
     public void onOffhandInventoryClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player)) return;
         Player p = (Player) e.getWhoClicked();
+        if (isTempShield(e.getCurrentItem()) || isTempShield(e.getCursor())) {
+            e.setCancelled(true);
+            restoreSwordBlock(p);
+            return;
+        }
         if (!isModuleActiveFor(p, disableOffhand)) return;
         if (e.getSlot() == 40) {
             e.setCancelled(true);

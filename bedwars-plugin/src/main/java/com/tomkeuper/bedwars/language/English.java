@@ -441,6 +441,7 @@ public class English extends Language {
         addContentMessages(yml, "wood", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Wood", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Solid block to defend your bed", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "pointed-dripstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Pointed Dripstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "packed-ice", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Packed Ice", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        addContentMessages(yml, "hay-bale", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Hay Bale", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for fall damage reduction", "&7when landing from heights!", "", "%bw_quick_buy%", "%bw_buy_status%"));
         addContentMessages(yml, "sandstone", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "%bw_color%Sandstone", Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
 
         addCategoryMessages(yml, ConfigPath.SHOP_PATH_CATEGORY_MELEE, "&8Melee", "&aMelee", Collections.singletonList("&eClick to view!"));

@@ -344,6 +344,13 @@ public class v26_1 extends VersionSupport {
     }
 
     @Override
+    public void applyFallDamage(Player p, double amount) {
+        if (p == null || amount <= 0) return;
+        DamageSource ds = DamageSource.builder(DamageType.FALL).build();
+        p.damage(amount, ds);
+    }
+
+    @Override
     public void hideArmor(@NotNull Player victim, Player receiver) {
         List<Pair<EquipmentSlot, ItemStack>> items = new ArrayList<>();
         items.add(new Pair<>(EquipmentSlot.HEAD, new ItemStack(Item.byId(0))));

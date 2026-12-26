@@ -200,6 +200,11 @@ public class ShopManager extends ConfigManager implements IShopManager {
                     BedWars.getForCurrentVersion("OBSIDIAN", "OBSIDIAN", "OBSIDIAN"), 0, 4, false, 4, "emerald", false, false);
             addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "obsidian", "tier1", "obsidian", BedWars.getForCurrentVersion("OBSIDIAN", "OBSIDIAN", "OBSIDIAN"),
                     0, 4, "", "", "", false);
+
+            addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 31, "tier1",
+                    "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
+            addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
+                    "HAY_BLOCK", 0, 16, "", "", "", false);
             //
 
             //MELEE CATEGORY
@@ -483,6 +488,14 @@ public class ShopManager extends ConfigManager implements IShopManager {
                         "PACKED_ICE", 0, 8, "", "", "", false);
             } else {
                 getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".packed-ice." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 30);
+            }
+            if (!getYml().contains(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale")) {
+                addCategoryContentTier(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", 31, "tier1",
+                        "HAY_BLOCK", 0, 16, false, 8, "iron", false, false);
+                addBuyItem(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "tier1", "hay-bale",
+                        "HAY_BLOCK", 0, 16, "", "", "", false);
+            } else {
+                getYml().set(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS + ConfigPath.SHOP_CATEGORY_CONTENT_PATH + ".hay-bale." + ConfigPath.SHOP_CATEGORY_CONTENT_CONTENT_SLOT, 31);
             }
         }
 
@@ -993,6 +1006,8 @@ public class ShopManager extends ConfigManager implements IShopManager {
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Sharp stalactites to trap or", "&7damage falling enemies.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "packed-ice", "%bw_color%Packed Ice",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Slippery ice that never melts.", "", "%bw_quick_buy%", "%bw_buy_status%"));
+        saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "hay-bale", "%bw_color%Hay Bale",
+                java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Great for fall damage reduction", "&7when landing from heights!", "", "%bw_quick_buy%", "%bw_buy_status%"));
         saveShopItemMessages(ConfigPath.SHOP_PATH_CATEGORY_BLOCKS, "sandstone", "%bw_color%Sandstone",
                 java.util.Arrays.asList("&7Cost: %bw_cost% %bw_currency%", "", "&7Immune to TNT and Creeper", "&7explosions.", "", "%bw_quick_buy%", "%bw_buy_status%"));
         String sandstoneLorePath = Messages.SHOP_CONTENT_TIER_ITEM_LORE.replace("%category%", ConfigPath.SHOP_PATH_CATEGORY_BLOCKS).replace("%content%", "sandstone");
