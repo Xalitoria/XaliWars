@@ -265,7 +265,7 @@ public final class OldCombatManager implements Listener {
 
     // ---- Combat & damage modules ----
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent e) {
         // Disable 1.9+ sword sweep attack
         if (e.getCause().name().equals("ENTITY_SWEEP_ATTACK")) {
@@ -318,12 +318,18 @@ public final class OldCombatManager implements Listener {
         }
 
         e.setDamage(damage);
+    }
 
-        // Old 1.8 knockback formula
-        if (oldPlayerKnockback && e.getEntity() instanceof Player) {
-            Player victim = (Player) e.getEntity();
-            applyOldKnockback(attacker, victim, weapon);
-        }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityDamageKnockback(EntityDamageByEntityEvent e) {
+        if (!oldPlayerKnockback) return;
+        if (!(e.getDamager() instanceof Player) || !(e.getEntity() instanceof Player)) return;
+        if (e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+        Player attacker = (Player) e.getDamager();
+        if (!isActiveFor(attacker)) return;
+        Player victim = (Player) e.getEntity();
+        ItemStack weapon = BedWars.nms.getItemInHand(attacker);
+        applyOldKnockback(attacker, victim, weapon);
     }
 
     private boolean isOldCriticalHit(Player attacker) {

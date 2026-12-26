@@ -90,7 +90,7 @@ public class DamageDeathMove implements Listener {
         this.tntDamageOthers = BedWars.config.getYml().getDouble(ConfigPath.GENERAL_TNT_JUMP_DAMAGE_OTHERS);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent e) {
         World world = e.getEntity().getLocation().getWorld();
 
@@ -135,26 +135,33 @@ public class DamageDeathMove implements Listener {
 
         // protection after re-spawn
         if (BedWarsTeam.reSpawnInvulnerability.containsKey(player.getUniqueId())) {
-            if (BedWarsTeam.reSpawnInvulnerability.get(player.getUniqueId()) > System.currentTimeMillis()) e.setCancelled(true);
-            else BedWarsTeam.reSpawnInvulnerability.remove(player.getUniqueId());
+            if (BedWarsTeam.reSpawnInvulnerability.get(player.getUniqueId()) > System.currentTimeMillis()) {
+                e.setCancelled(true);
+                return;
+            } else {
+                BedWarsTeam.reSpawnInvulnerability.remove(player.getUniqueId());
+            }
+        }
+
+        // Cancel teammate friendly fire (except TNT) before MONITOR listeners (e.g. knockback) run
+        if (e instanceof EntityDamageByEntityEvent) {
+            EntityDamageByEntityEvent edbe = (EntityDamageByEntityEvent) e;
+            if (!(edbe.getDamager() instanceof TNTPrimed)) {
+                Player friendlyFireDamager = getPlayer(edbe.getDamager());
+                if (friendlyFireDamager != null && !friendlyFireDamager.equals(player) && arena.isPlayer(friendlyFireDamager)) {
+                    ITeam victimTeam = arena.getTeam(player);
+                    ITeam attackerTeam = arena.getTeam(friendlyFireDamager);
+                    if (victimTeam != null && victimTeam == attackerTeam) {
+                        e.setCancelled(true);
+                        return;
+                    }
+                }
+            }
         }
 
         double finalHealth = player.getHealth() - e.getFinalDamage();
         if (finalHealth < 0.5) {
             e.setCancelled(true);
-            if (e instanceof EntityDamageByEntityEvent) {
-                EntityDamageByEntityEvent edbe = (EntityDamageByEntityEvent) e;
-                if (!(edbe.getDamager() instanceof TNTPrimed)) {
-                    Player friendlyFireDamager = getPlayer(edbe.getDamager());
-                    if (friendlyFireDamager != null && arena.isPlayer(friendlyFireDamager)) {
-                        ITeam victimTeam = arena.getTeam(player);
-                        ITeam attackerTeam = arena.getTeam(friendlyFireDamager);
-                        if (victimTeam != null && victimTeam == attackerTeam) {
-                            return;
-                        }
-                    }
-                }
-            }
 
             // Additional check to prevent multiple death events during re-spawn
             if (arena.isReSpawning(player)) return;
@@ -193,7 +200,12 @@ public class DamageDeathMove implements Listener {
             }
 
             player.setLastDamageCause(e);
-            List<ItemStack> drops = new ArrayList<>(Arrays.asList(player.getInventory().getContents()));
+            List<ItemStack> drops = new ArrayList<>();
+            for (ItemStack content : player.getInventory().getContents()) {
+                if (content != null && content.getType() != Material.AIR) {
+                    drops.add(content.clone());
+                }
+            }
             BedWars.nms.callPlayerDeathEvent(player, drops, 0, 0, "");
         }
     }
@@ -545,7 +557,8 @@ public class DamageDeathMove implements Listener {
                         }
                         if (killer != null && killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                     }
-                } else if (bedDestroyer != null) {
+                }
+                if (killer == null && !killedByDespawnable && bedDestroyer != null) {
                     killer = bedDestroyer;
                     if (killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                 }
@@ -579,7 +592,8 @@ public class DamageDeathMove implements Listener {
                         }
                         if (killer != null && killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                     }
-                } else if (bedDestroyer != null) {
+                }
+                if (killer == null && !killedByDespawnable && bedDestroyer != null) {
                     killer = bedDestroyer;
                     if (killer.getUniqueId().equals(victim.getUniqueId())) killer = null;
                 }
@@ -592,6 +606,12 @@ public class DamageDeathMove implements Listener {
                     cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.VOID_FINAL_KILL : PlayerKillEvent.PlayerKillCause.VOID;
                 }
             } else if (damageEvent.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+                if (killer == null && damageEvent instanceof EntityDamageByEntityEvent) {
+                    Player direct = getPlayer(((EntityDamageByEntityEvent) damageEvent).getDamager());
+                    if (direct != null && !direct.equals(victim) && arena.isPlayer(direct)) {
+                        killer = direct;
+                    }
+                }
                 if (killer == null) {
                     if (lh != null) {
                         if (lh.getTime() >= System.currentTimeMillis() - 15000) {
@@ -614,6 +634,12 @@ public class DamageDeathMove implements Listener {
                     cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.PVP_FINAL_KILL : PlayerKillEvent.PlayerKillCause.PVP;
                 }
             } else if (damageEvent.getCause() == EntityDamageEvent.DamageCause.PROJECTILE) {
+                if (killer == null && damageEvent instanceof EntityDamageByEntityEvent) {
+                    Player direct = getPlayer(((EntityDamageByEntityEvent) damageEvent).getDamager());
+                    if (direct != null && !direct.equals(victim) && arena.isPlayer(direct)) {
+                        killer = direct;
+                    }
+                }
                 if (killer != null) {
                     message = victimsTeamBedDestroyed ? Messages.PLAYER_DIE_SHOOT_FINAL_KILL : Messages.PLAYER_DIE_SHOOT_REGULAR;
                     cause = victimsTeamBedDestroyed ? PlayerKillEvent.PlayerKillCause.PLAYER_SHOOT_FINAL_KILL : PlayerKillEvent.PlayerKillCause.PLAYER_SHOOT;
