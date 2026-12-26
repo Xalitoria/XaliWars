@@ -304,6 +304,7 @@ public class DamageDeathMove implements Listener {
 
         Player player = (Player) e.getEntity();
         Player damager = (Player) projectile.getShooter();
+        if (player.equals(damager)) return;
         IArena arena = Arena.getArenaByPlayer(player);
 
         if (arena == null) return;
@@ -488,12 +489,14 @@ public class DamageDeathMove implements Listener {
                 if (damager != null) {
                     if (a.isSpectator(damager) || a.isReSpawning(damager.getUniqueId())) return;
 
-                    // Cancel teammate damage (except TNT)
+                    // Cancel teammate damage (except TNT and self-shot arrows for bow boosting)
                     if (a.getTeam(p) == a.getTeam(damager)) {
-                        if (!(e.getDamager() instanceof TNTPrimed)) {
+                        boolean isSelfArrow = p.equals(damager)
+                                && (e.getDamager() instanceof Arrow || e.getDamager().getType().name().contains("ARROW"));
+                        if (!(e.getDamager() instanceof TNTPrimed) && !isSelfArrow) {
                             e.setCancelled(true);
                         }
-                        return; // Don't track teammate hits
+                        return; // Don't track teammate or self hits in LastHit
                     }
 
                     // Update LastHit for valid enemy damage
